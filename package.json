@@ -1,6 +1,6 @@
 {
   "name": "echo-blur",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Echo Blur — Motion blur studio para tus clips de PC con aceleración GPU",
   "author": "Echo Blur",
   "main": "src/main.js",
@@ -58,7 +58,7 @@
       "shortcutName": "Echo Blur"
     },
     "portable": {
-      "artifactName": "Echo-Blur-Portable-${version}.exe"
+      "artifactName": "Echo-Blur-${version}.exe"
     }
   }
 }

@@ -82,9 +82,11 @@ const el = {
   landingPickBtn: document.getElementById('landingPickBtn'),
   topSettingsBtn: document.getElementById('topSettingsBtn'),
   titleClipMeta: document.getElementById('titleClipMeta'),
+  titleDivider: document.getElementById('titleDivider'),
   titleClipName: document.getElementById('titleClipName'),
   titleClipRes: document.getElementById('titleClipRes'),
   titleClipFps: document.getElementById('titleClipFps'),
+  landingEngineLabel: document.getElementById('landingEngineLabel'),
   stageTabBar: document.getElementById('stageTabBar'),
   stageTabSwitch: document.getElementById('stageTabSwitch'),
 
@@ -121,6 +123,8 @@ const el = {
   weightingsCanvas: document.getElementById('weightingsCanvas'),
   weightingsTooltip: document.getElementById('weightingsTooltip'),
   weightingsFrameLabel: document.getElementById('weightingsFrameLabel'),
+  weightingsCurveStat: document.getElementById('weightingsCurveStat'),
+  weightingsGammaStat: document.getElementById('weightingsGammaStat'),
   weightingsQuickPills: document.getElementById('weightingsQuickPills'),
   exportConfigBtn: document.getElementById('exportConfigBtn'),
   importConfigBtn: document.getElementById('importConfigBtn'),
@@ -260,6 +264,7 @@ async function init() {
     const info = await window.echoBlur.getSystemInfo();
     if (info?.encoder?.label) {
       el.encoderChip.textContent = info.encoder.label;
+      if (el.landingEngineLabel) el.landingEngineLabel.textContent = info.encoder.label;
     }
     if (Array.isArray(info?.gpus) && info.gpus.length) {
       el.cfgRifeGpu.innerHTML = info.gpus
@@ -269,6 +274,7 @@ async function init() {
     }
   } catch {
     el.encoderChip.textContent = 'CPU (x264)';
+    if (el.landingEngineLabel) el.landingEngineLabel.textContent = 'CPU (x264)';
   }
 }
 
@@ -326,9 +332,11 @@ function bindStageTabs() {
       if (state.stageTab === tab) return;
       state.stageTab = tab;
 
-      el.stageTabSwitch.querySelectorAll('.stage-tab-btn').forEach((b) =>
-        b.classList.toggle('active', b.dataset.tab === tab)
-      );
+      el.stageTabSwitch.querySelectorAll('.stage-tab-btn').forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
       updateSegmentedIndicator(el.stageTabSwitch);
 
       el.videoStagePane.classList.toggle('hidden', tab !== 'video');
@@ -461,6 +469,7 @@ function switchToEditor() {
   el.editorView.classList.remove('hidden');
   el.topSettingsBtn.classList.remove('hidden');
   el.titleClipMeta.classList.remove('hidden');
+  el.titleDivider?.classList.remove('hidden');
   el.stageTabBar.classList.remove('hidden');
   requestAnimationFrame(refreshAllAnimatedSegments);
 }
@@ -478,6 +487,7 @@ function switchToLanding() {
   el.landingView.classList.remove('hidden');
   el.topSettingsBtn.classList.add('hidden');
   el.titleClipMeta.classList.add('hidden');
+  el.titleDivider?.classList.add('hidden');
   el.stageTabBar.classList.add('hidden');
 }
 
@@ -592,6 +602,15 @@ function bindPlayerControls() {
   el.centerPlayBtn.addEventListener('click', togglePlay);
 
   window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
+      e.preventDefault();
+      handlePickClips();
+      return;
+    }
+    if (e.key === 'Escape' && !el.settingsDrawerBackdrop.classList.contains('hidden')) {
+      closeSettingsDrawer();
+      return;
+    }
     if (
       e.code === 'Space' &&
       !el.editorView.classList.contains('hidden') &&
@@ -667,7 +686,7 @@ function setCompareMode(mode) {
 
   el.playerFrame.classList.toggle('mode-blur', mode === 'blur');
   el.playerModeBadge.classList.toggle('is-original', mode === 'original');
-  el.playerModeBadgeText.textContent = mode === 'blur' ? 'CON BLUR' : 'ORIGINAL';
+  el.playerModeBadgeText.textContent = mode === 'blur' ? 'Con blur' : 'Original';
 
   loadVideoForCurrentMode(false);
 }
@@ -714,7 +733,7 @@ function loadVideoForCurrentMode(resetTime = false) {
 
   el.playerFrame.classList.toggle('mode-blur', state.compareMode === 'blur');
   el.playerModeBadge.classList.toggle('is-original', state.compareMode === 'original');
-  el.playerModeBadgeText.textContent = state.compareMode === 'blur' ? 'CON BLUR' : 'ORIGINAL';
+  el.playerModeBadgeText.textContent = state.compareMode === 'blur' ? 'Con blur' : 'Original';
 
   if (
     state.compareMode === 'original' ||
@@ -789,15 +808,27 @@ function setPreviewLoaderVisible(visible, text = 'Aplicando blur...') {
 
 // ─── Slider Motion-Blur Ghost Trail Engine (matches ejemplo blur.mp4!) ───────
 const WEIGHT_DESCRIPTIONS = {
-  equal: 'Equal, todos pesan igual',
-  gaussian_sym: 'Gaussian sym, pesa más el centro',
-  vegas: 'Vegas, como el de Sony Vegas',
-  pyramid: 'Pyramid, sube y baja parejo',
-  gaussian: 'Gaussian, campana ajustable',
-  ascending: 'Ascending, pesan más los nuevos',
-  descending: 'Descending, pesan más los viejos',
-  gaussian_reverse: 'Gaussian reverse, pesan las puntas',
-  custom: 'Custom, curva personalizada en Weightings'
+  equal: 'Uniforme: todos los cuadros pesan igual',
+  gaussian_sym: 'Gaussiana simétrica: pesa más el centro',
+  vegas: 'Vegas: transición estilo Sony Vegas',
+  pyramid: 'Pirámide: sube y baja de forma lineal',
+  gaussian: 'Gaussiana: campana ajustable',
+  ascending: 'Ascendente: pesan más los cuadros nuevos',
+  descending: 'Descendente: pesan más los cuadros viejos',
+  gaussian_reverse: 'Gaussiana inversa: pesan más los extremos',
+  custom: 'Personalizada: editada manualmente en el gráfico'
+};
+
+const WEIGHT_NAMES = {
+  equal: 'Uniforme',
+  gaussian_sym: 'Gaussiana sim.',
+  vegas: 'Vegas',
+  pyramid: 'Pirámide',
+  gaussian: 'Gaussiana',
+  ascending: 'Ascendente',
+  descending: 'Descendente',
+  gaussian_reverse: 'Inversa',
+  custom: 'Personalizada'
 };
 
 const sliderGhost = {
@@ -1353,7 +1384,7 @@ function syncFpsSegment() {
 
 function updateInterpHint() {
   const m = state.settings.interpolationMethod;
-  el.interpMethodHint.textContent = m === 'mci' ? 'Optical Flow' : m === 'rife' ? 'RIFE' : 'SVP Fast';
+  el.interpMethodHint.textContent = m === 'mci' ? 'Flujo CPU' : m === 'rife' ? 'RIFE GPU' : 'SVP GPU';
 }
 
 function syncUiFromSettings() {
@@ -1581,30 +1612,31 @@ function bindWeightingsSection() {
     window.echoBlur.openConfigFolder();
   });
 
-  // Interactive Canvas Dragging
+  // Interactive Canvas Dragging & Double-click reset
   const canvas = el.weightingsCanvas;
 
   const getGraphGeometry = () => {
     const rect = canvas.getBoundingClientRect();
-    const padX = Math.max(44, rect.width * 0.14);
-    const padTop = 36;
-    const padBot = 28;
-    const plotW = Math.max(60, rect.width - padX * 2);
+    const padLeft = 48;
+    const padRight = 24;
+    const padTop = 22;
+    const padBot = 30;
+    const plotW = Math.max(60, rect.width - padLeft - padRight);
     const plotH = Math.max(60, rect.height - padTop - padBot);
-    return { rect, padX, padTop, padBot, plotW, plotH };
+    return { rect, padLeft, padRight, padTop, padBot, plotW, plotH };
   };
 
   const findPointAt = (clientX, clientY) => {
-    const { rect, padX, padTop, plotW, plotH } = getGraphGeometry();
+    const { rect, padLeft, padTop, plotW, plotH } = getGraphGeometry();
     const mx = clientX - rect.left;
     const my = clientY - rect.top;
     const n = computeUiFrameCount();
     const weights = getCurrentWeights(n);
 
     let bestIdx = -1;
-    let bestDist = 22;
+    let bestDist = 20;
     for (let i = 0; i < n; i++) {
-      const px = n === 1 ? padX + plotW / 2 : padX + (i / (n - 1)) * plotW;
+      const px = n === 1 ? padLeft + plotW / 2 : padLeft + (i / (n - 1)) * plotW;
       const py = padTop + (1 - weights[i]) * plotH;
       const d = Math.hypot(mx - px, my - py);
       if (d < bestDist) {
@@ -1615,6 +1647,19 @@ function bindWeightingsSection() {
     return { bestIdx, my, padTop, plotH, n, weights };
   };
 
+  canvas.addEventListener('dblclick', () => {
+    if (state.settings.blurWeighting === 'custom') {
+      state.settings.blurWeighting = 'equal';
+      state.settings.customWeights = null;
+      el.cfgBlurWeighting.value = 'equal';
+      updateWeightingsQuickPills();
+      updateWeightBarButtons();
+      persistSettings();
+      drawWeightingsGraph();
+      schedulePreviewGeneration();
+    }
+  });
+
   canvas.addEventListener('mousedown', (e) => {
     const { bestIdx, n, weights } = findPointAt(e.clientX, e.clientY);
     if (bestIdx !== -1) {
@@ -1623,6 +1668,7 @@ function bindWeightingsSection() {
       state.settings.customWeights = weights.slice();
       el.cfgBlurWeighting.value = 'custom';
       updateWeightingsQuickPills();
+      updateWeightBarButtons();
     }
   });
 
@@ -1635,7 +1681,9 @@ function bindWeightingsSection() {
       const norm = Math.max(0.04, Math.min(1, 1 - (my - padTop) / plotH));
       if (state.settings.customWeights) {
         state.settings.customWeights[state.draggingWeightIdx] = Number(norm.toFixed(3));
-        el.weightingsTooltip.textContent = `Frame ${state.draggingWeightIdx + 1} · ${norm.toFixed(2)}`;
+        const total = state.settings.customWeights.reduce((a, b) => a + b, 0) || 1;
+        const share = ((norm / total) * 100).toFixed(1);
+        el.weightingsTooltip.textContent = `Cuadro ${state.draggingWeightIdx + 1} · ${norm.toFixed(2)} (${share}%)`;
         el.weightingsTooltip.classList.remove('hidden');
         drawWeightingsGraph();
       }
@@ -1647,7 +1695,9 @@ function bindWeightingsSection() {
       state.hoverWeightIdx = bestIdx;
       canvas.style.cursor = bestIdx !== -1 ? 'ns-resize' : 'default';
       if (bestIdx !== -1) {
-        el.weightingsTooltip.textContent = `Frame ${bestIdx + 1} · ${weights[bestIdx].toFixed(2)}`;
+        const total = weights.reduce((a, b) => a + b, 0) || 1;
+        const share = ((weights[bestIdx] / total) * 100).toFixed(1);
+        el.weightingsTooltip.textContent = `Cuadro ${bestIdx + 1} · ${weights[bestIdx].toFixed(2)} (${share}%)`;
         el.weightingsTooltip.classList.remove('hidden');
       } else {
         el.weightingsTooltip.classList.add('hidden');
@@ -1680,88 +1730,101 @@ function drawWeightingsGraph() {
 
   const n = computeUiFrameCount();
   const weights = getCurrentWeights(n);
-  el.weightingsFrameLabel.textContent = `blur frame (${n})`;
+  el.weightingsFrameLabel.textContent = `${n} ${n === 1 ? 'cuadro mezclado' : 'cuadros mezclados'}`;
+  if (el.weightingsCurveStat) {
+    el.weightingsCurveStat.textContent = `Perfil: ${WEIGHT_NAMES[state.settings.blurWeighting] || 'Uniforme'}`;
+  }
+  if (el.weightingsGammaStat) {
+    el.weightingsGammaStat.textContent = `Gamma: ${Number(state.settings.blurGamma ?? 1).toFixed(2)}`;
+  }
 
-  const padX = Math.max(44, rect.width * 0.14);
-  const padTop = 36;
-  const padBot = 28;
-  const plotW = Math.max(60, rect.width - padX * 2);
+  const padLeft = 48;
+  const padRight = 24;
+  const padTop = 22;
+  const padBot = 30;
+  const plotW = Math.max(60, rect.width - padLeft - padRight);
   const plotH = Math.max(60, rect.height - padTop - padBot);
   const baseY = padTop + plotH;
 
   ctx.clearRect(0, 0, rect.width, rect.height);
 
-  // Subtle horizontal reference grid
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
-  ctx.lineWidth = 1;
+  // Horizontal precision grid + Y-axis labels (0.00 to 1.00)
+  ctx.font = '10px "Segoe UI Variable Text", Inter, system-ui, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
   for (let g = 0; g <= 4; g++) {
-    const gy = padTop + (g / 4) * plotH;
+    const val = 1 - g * 0.25;
+    const gy = Math.round(padTop + (g / 4) * plotH) + 0.5;
+    ctx.strokeStyle = g === 4 ? '#2a2a34' : '#18181f';
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(padX - 16, gy);
-    ctx.lineTo(padX + plotW + 16, gy);
+    ctx.moveTo(padLeft, gy);
+    ctx.lineTo(padLeft + plotW, gy);
     ctx.stroke();
+
+    ctx.fillStyle = '#6e6e7a';
+    ctx.fillText(val.toFixed(2), padLeft - 8, gy);
   }
 
   // Compute node positions
   const pts = weights.map((w, i) => ({
-    x: n === 1 ? padX + plotW / 2 : padX + (i / (n - 1)) * plotW,
+    x: n === 1 ? padLeft + plotW / 2 : padLeft + (i / (n - 1)) * plotW,
     y: padTop + (1 - w) * plotH,
     w
   }));
 
-  // Soft crimson fill under curve
+  // Restrained crimson fill under curve (no harsh glow)
   if (pts.length > 1) {
-    const areaGrad = ctx.createLinearGradient(0, padTop, 0, baseY);
-    areaGrad.addColorStop(0, 'rgba(239, 35, 60, 0.22)');
-    areaGrad.addColorStop(1, 'rgba(239, 35, 60, 0.0)');
     ctx.beginPath();
     ctx.moveTo(pts[0].x, baseY);
     for (const p of pts) ctx.lineTo(p.x, p.y);
     ctx.lineTo(pts[pts.length - 1].x, baseY);
     ctx.closePath();
-    ctx.fillStyle = areaGrad;
+    ctx.fillStyle = 'rgba(217, 35, 56, 0.09)';
     ctx.fill();
   }
 
-  // Vertical fading stem lines (matching screenshot 4!)
+  // Crisp vertical stem lines + X-axis frame ticks
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i];
     const isHot = i === state.hoverWeightIdx || i === state.draggingWeightIdx;
-    const stemGrad = ctx.createLinearGradient(0, p.y, 0, baseY);
-    stemGrad.addColorStop(0, isHot ? 'rgba(239, 35, 60, 0.9)' : 'rgba(255, 255, 255, 0.34)');
-    stemGrad.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
-    ctx.strokeStyle = stemGrad;
-    ctx.lineWidth = isHot ? 1.8 : 1;
+    ctx.strokeStyle = isHot ? '#d92338' : '#262630';
+    ctx.lineWidth = isHot ? 1.5 : 1;
     ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(p.x, baseY);
+    ctx.moveTo(Math.round(p.x) + 0.5, p.y);
+    ctx.lineTo(Math.round(p.x) + 0.5, baseY);
     ctx.stroke();
+
+    // Show frame index ticks cleanly without crowding
+    if (n <= 12 || i === 0 || i === n - 1 || i % 2 === 0) {
+      ctx.fillStyle = isHot ? '#ececef' : '#6e6e7a';
+      ctx.fillText(String(i + 1), p.x, baseY + 8);
+    }
   }
 
-  // Connecting polyline
+  // Precision connecting curve line
   if (pts.length > 1) {
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = '#d92338';
+    ctx.lineWidth = 1.75;
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y);
     for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
     ctx.stroke();
   }
 
-  // Glowing nodes
+  // Crisp engineered control handles
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i];
     const isHot = i === state.hoverWeightIdx || i === state.draggingWeightIdx;
-    if (isHot) {
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(239, 35, 60, 0.28)';
-      ctx.fill();
-    }
     ctx.beginPath();
-    ctx.arc(p.x, p.y, isHot ? 4.5 : 3.2, 0, Math.PI * 2);
-    ctx.fillStyle = isHot ? '#ff3550' : '#ffffff';
+    ctx.arc(p.x, p.y, isHot ? 5 : 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = isHot ? '#ffffff' : '#0d0d10';
     ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = isHot ? '#d92338' : '#ececef';
+    ctx.stroke();
   }
 }
 

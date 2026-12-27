@@ -7,34 +7,34 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Custom frameless title bar -->
+  <!-- Compact Precision Titlebar (38px, docked native desktop chrome) -->
   <header class="titlebar">
     <div class="titlebar-left">
       <div class="brand-lockup" id="brandHomeBtn" title="Echo Blur">
         <img src="assets/app-icon.png" alt="Echo Blur" class="brand-mark" />
-        <span class="brand-text">ECHO <span class="brand-accent">BLUR</span></span>
+        <span class="brand-text">Echo <span class="brand-accent">Blur</span></span>
       </div>
+
+      <div class="titlebar-divider hidden" id="titleDivider"></div>
+
       <div class="titlebar-clip-meta hidden" id="titleClipMeta">
-        <span class="meta-dot"></span>
-        <span id="titleClipName">clip.mp4</span>
-        <span class="meta-sep">·</span>
-        <span id="titleClipRes">1920×1080</span>
-        <span class="meta-sep">·</span>
-        <span id="titleClipFps">60 FPS</span>
+        <span id="titleClipName" class="meta-name">clip.mp4</span>
+        <span class="meta-tag" id="titleClipRes">1920×1080</span>
+        <span class="meta-tag" id="titleClipFps">60 FPS</span>
       </div>
     </div>
 
     <div class="titlebar-center hidden" id="stageTabBar">
-      <div class="stage-tab-switch animated-seg" id="stageTabSwitch" role="tablist">
+      <div class="stage-tab-switch animated-seg" id="stageTabSwitch" role="tablist" aria-label="Vistas del espacio de trabajo">
         <div class="seg-indicator"></div>
-        <button class="stage-tab-btn seg-btn active" data-tab="video" role="tab">Output video</button>
-        <button class="stage-tab-btn seg-btn" data-tab="weightings" role="tab">Weightings</button>
+        <button class="stage-tab-btn seg-btn active" data-tab="video" role="tab" aria-selected="true">Video</button>
+        <button class="stage-tab-btn seg-btn" data-tab="weightings" role="tab" aria-selected="false">Curva de pesos</button>
       </div>
     </div>
 
     <div class="titlebar-right">
-      <button class="win-btn icon-subtle hidden" id="topSettingsBtn" title="Configuración avanzada">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <button class="win-btn icon-subtle hidden" id="topSettingsBtn" title="Configuración avanzada" aria-label="Configuración avanzada">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="4" y1="21" x2="4" y2="14"></line>
           <line x1="4" y1="10" x2="4" y2="3"></line>
           <line x1="12" y1="21" x2="12" y2="12"></line>
@@ -46,66 +46,91 @@
           <line x1="17" y1="16" x2="23" y2="16"></line>
         </svg>
       </button>
-      <button class="win-btn" id="winMinBtn" title="Minimizar" aria-label="Minimizar">
-        <svg viewBox="0 0 12 12" width="11" height="11"><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1.3"/></svg>
-      </button>
-      <button class="win-btn" id="winMaxBtn" title="Maximizar" aria-label="Maximizar">
-        <svg viewBox="0 0 12 12" width="10" height="10"><rect x="1.5" y="1.5" width="9" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.25"/></svg>
-      </button>
-      <button class="win-btn win-close" id="winCloseBtn" title="Cerrar" aria-label="Cerrar">
-        <svg viewBox="0 0 12 12" width="11" height="11"><path d="M2 2L10 10M10 2L2 10" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
-      </button>
+      <div class="win-controls">
+        <button class="win-btn" id="winMinBtn" title="Minimizar" aria-label="Minimizar">
+          <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><line x1="1.5" y1="6" x2="10.5" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button class="win-btn" id="winMaxBtn" title="Maximizar" aria-label="Maximizar">
+          <svg viewBox="0 0 12 12" width="9.5" height="9.5" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button class="win-btn win-close" id="winCloseBtn" title="Cerrar" aria-label="Cerrar">
+          <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- VIEW 1: Landing / Drop Zone -->
+  <!-- VIEW 1: Utilitarian Desktop Import Workspace (No marketing landing fluff) -->
   <main class="view landing-view" id="landingView">
-    <div class="landing-ambient-glow"></div>
-    <div class="landing-art-wrap">
-      <img src="assets/hero-visual.png" alt="" class="landing-hero-img" id="landingHeroImg" />
-      <div class="landing-art-vignette"></div>
-    </div>
-
-    <section class="landing-content">
-      <div class="landing-eyebrow">
-        <span class="pulse-dot"></span>
-        <span>MOTION BLUR STUDIO</span>
-      </div>
-      <h1 class="landing-title">Soltá tus clips</h1>
-      <p class="landing-subtitle">
-        Arrastrá tus videos a esta ventana o abrilos directo desde tu carpeta de Videos para aplicar motion blur fluido con aceleración GPU.
-      </p>
-      <div class="landing-actions">
-        <button class="btn-primary btn-hero" id="landingPickBtn">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+    <section class="import-workspace">
+      <div class="import-dropzone" id="importDropzone">
+        <div class="import-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="M7 4v16"></path>
+            <path d="M17 4v16"></path>
+            <path d="M2 9h5"></path>
+            <path d="M2 15h5"></path>
+            <path d="M17 9h5"></path>
+            <path d="M17 15h5"></path>
           </svg>
-          <span>Elegir clips</span>
-        </button>
+        </div>
+
+        <div class="import-copy">
+          <h1 class="import-title">Importar clips de video</h1>
+          <p class="import-desc">
+            Arrastrá uno o varios archivos a esta ventana o abrilos desde tu carpeta de Videos.
+          </p>
+        </div>
+
+        <div class="import-actions">
+          <button class="btn-primary btn-import" id="landingPickBtn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>Elegir clips</span>
+            <kbd class="kbd-hint">Ctrl+O</kbd>
+          </button>
+        </div>
+
+        <div class="import-meta-row">
+          <span>MP4</span>
+          <span class="sep">/</span>
+          <span>MKV</span>
+          <span class="sep">/</span>
+          <span>MOV</span>
+          <span class="sep">/</span>
+          <span>AVI</span>
+          <span class="sep">/</span>
+          <span>WEBM</span>
+        </div>
       </div>
-      <div class="landing-formats">
-        <span>MP4</span>
-        <span>MKV</span>
-        <span>MOV</span>
-        <span>AVI</span>
-        <span>WEBM</span>
-      </div>
+
+      <footer class="import-status-bar">
+        <div class="status-item">
+          <span class="status-dot"></span>
+          <span>Motor: <strong id="landingEngineLabel">Detectando hardware...</strong></span>
+        </div>
+        <div class="status-item muted">
+          <span>Carpeta predeterminada: Videos</span>
+        </div>
+      </footer>
     </section>
   </main>
 
-  <!-- VIEW 2: Studio Editor -->
+  <!-- VIEW 2: Docked Pro Video Workspace -->
   <main class="view editor-view hidden" id="editorView">
-    <!-- Left Stage: Output Video OR Weightings Section + Clip Queue -->
+    <!-- Left Docked Column: Viewport / Curve Editor + Clip Queue -->
     <section class="stage-column">
 
-      <!-- STAGE TAB A: Output Video -->
+      <!-- STAGE TAB A: Video Monitor & Transport -->
       <div class="stage-pane" id="videoStagePane">
         <div class="player-frame" id="playerFrame">
           <video id="videoPlayer" playsinline preload="auto"></video>
 
           <div class="player-mode-badge" id="playerModeBadge">
             <span class="badge-dot"></span>
-            <span id="playerModeBadgeText">CON BLUR</span>
+            <span id="playerModeBadgeText">Con blur</span>
           </div>
 
           <div class="preview-loader hidden" id="previewLoader">
@@ -114,49 +139,51 @@
           </div>
 
           <button class="player-center-play hidden" id="centerPlayBtn" aria-label="Reproducir">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
               <polygon points="7,4 20,12 7,20"></polygon>
             </svg>
           </button>
         </div>
 
-        <!-- Playback & Compare Bar -->
+        <!-- Docked Transport & Compare Toolbar -->
         <div class="transport-bar">
           <div class="transport-left">
-            <button class="icon-btn play-btn" id="playPauseBtn" title="Reproducir / Pausar (Espacio)">
-              <svg id="playIcon" viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+            <button class="icon-btn play-btn" id="playPauseBtn" title="Reproducir o pausar (Espacio)" aria-label="Reproducir o pausar">
+              <svg id="playIcon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
                 <polygon points="6,4 20,12 6,20"></polygon>
               </svg>
-              <svg id="pauseIcon" class="hidden" viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
-                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+              <svg id="pauseIcon" class="hidden" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" rx="0.8"></rect>
+                <rect x="14" y="4" width="4" height="16" rx="0.8"></rect>
               </svg>
             </button>
             <span class="time-label" id="currentTimeLabel">0:00</span>
             <div class="scrubber-wrap">
-              <input type="range" id="seekBar" class="crimson-range seek-range" min="0" max="1000" value="0" step="1" />
+              <input type="range" id="seekBar" class="crimson-range seek-range" min="0" max="1000" value="0" step="1" aria-label="Línea de tiempo" />
             </div>
             <span class="time-label muted" id="totalTimeLabel">0:00</span>
           </div>
 
           <div class="transport-right">
             <div class="volume-group">
-              <button class="icon-btn" id="muteBtn" title="Silenciar">
-                <svg id="volOnIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <button class="icon-btn" id="muteBtn" title="Silenciar audio" aria-label="Silenciar audio">
+                <svg id="volOnIcon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                   <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                   <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
                 </svg>
-                <svg id="volOffIcon" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg id="volOffIcon" class="hidden" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                   <line x1="23" y1="9" x2="17" y2="15"></line>
                   <line x1="17" y1="9" x2="23" y2="15"></line>
                 </svg>
               </button>
-              <input type="range" id="volumeBar" class="crimson-range volume-range" min="0" max="1" step="0.05" value="0.8" />
+              <input type="range" id="volumeBar" class="crimson-range volume-range" min="0" max="1" step="0.05" value="0.8" aria-label="Volumen" />
             </div>
 
-            <div class="compare-switch animated-seg" id="compareSwitch" role="group" aria-label="Comparación">
+            <div class="transport-sep"></div>
+
+            <div class="compare-switch animated-seg" id="compareSwitch" role="group" aria-label="Modo de vista previa">
               <div class="seg-indicator"></div>
               <button class="compare-opt seg-btn" data-mode="original" id="modeOriginalBtn">Original</button>
               <button class="compare-opt seg-btn active" data-mode="blur" id="modeBlurBtn">Con blur</button>
@@ -165,82 +192,95 @@
         </div>
       </div>
 
-      <!-- STAGE TAB B: Weightings Graph & Config Export/Import (4th screenshot) -->
+      <!-- STAGE TAB B: Precision Weightings Curve Editor -->
       <div class="stage-pane weightings-pane hidden" id="weightingsStagePane">
-        <div class="weightings-card">
-          <div class="weightings-top-bar">
+        <div class="weightings-workspace">
+          <div class="weightings-toolbar">
             <div class="weightings-heading">
-              <span class="weightings-eyebrow">CURVA DE PONDERACIÓN</span>
-              <span class="weightings-sub">Arrastrá cualquier punto para personalizar los pesos del blur</span>
+              <h2 class="weightings-title">Editor de curva de ponderación</h2>
+              <span class="weightings-sub">Arrastrá cualquier nodo para ajustar el peso relativo de cada cuadro</span>
             </div>
-            <div class="weightings-quick-pills" id="weightingsQuickPills">
-              <button class="w-pill" data-w="equal">Equal</button>
-              <button class="w-pill" data-w="gaussian_sym">Sym</button>
+            <div class="weightings-quick-pills" id="weightingsQuickPills" role="group" aria-label="Perfiles de curva">
+              <button class="w-pill" data-w="equal">Uniforme</button>
+              <button class="w-pill" data-w="gaussian_sym">Simétrica</button>
               <button class="w-pill" data-w="vegas">Vegas</button>
-              <button class="w-pill" data-w="pyramid">Pyramid</button>
-              <button class="w-pill" data-w="gaussian">Gaussian</button>
-              <button class="w-pill" data-w="ascending">Ascending</button>
-              <button class="w-pill" data-w="descending">Descending</button>
-              <button class="w-pill" data-w="gaussian_reverse">Reverse</button>
+              <button class="w-pill" data-w="pyramid">Pirámide</button>
+              <button class="w-pill" data-w="gaussian">Gaussiana</button>
+              <button class="w-pill" data-w="ascending">Ascendente</button>
+              <button class="w-pill" data-w="descending">Descendente</button>
+              <button class="w-pill" data-w="gaussian_reverse">Inversa</button>
             </div>
           </div>
 
-          <div class="weightings-canvas-wrap">
-            <canvas id="weightingsCanvas"></canvas>
-            <div class="weightings-tooltip hidden" id="weightingsTooltip">Frame 1 · 1.00</div>
+          <div class="weightings-plot-shell">
+            <div class="weightings-canvas-wrap">
+              <canvas id="weightingsCanvas"></canvas>
+              <div class="weightings-tooltip hidden" id="weightingsTooltip">Cuadro 1 · 1.00</div>
+            </div>
+
+            <div class="weightings-metrics-bar">
+              <span class="metric-item" id="weightingsFrameLabel">12 cuadros mezclados</span>
+              <span class="metric-sep">·</span>
+              <span class="metric-item" id="weightingsCurveStat">Perfil: Uniforme</span>
+              <span class="metric-sep">·</span>
+              <span class="metric-item" id="weightingsGammaStat">Gamma: 1.00</span>
+            </div>
           </div>
 
-          <div class="weightings-frame-label" id="weightingsFrameLabel">blur frame (12)</div>
-
-          <div class="weightings-divider"></div>
-
-          <div class="weightings-actions">
-            <div class="weightings-actions-row">
-              <button class="btn-outline" id="exportConfigBtn">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="weightings-footer">
+            <div class="weightings-footer-left">
+              <button class="btn-secondary" id="exportConfigBtn">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                   <polyline points="7 10 12 15 17 10"></polyline>
                   <line x1="12" y1="15" x2="12" y2="3"></line>
                 </svg>
-                <span>Export</span>
+                <span>Exportar configuración</span>
               </button>
-              <button class="btn-outline" id="importConfigBtn">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <button class="btn-secondary" id="importConfigBtn">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                   <polyline points="17 8 12 3 7 8"></polyline>
                   <line x1="12" y1="3" x2="12" y2="15"></line>
                 </svg>
-                <span>Import</span>
+                <span>Importar configuración</span>
               </button>
             </div>
-            <button class="btn-outline btn-outline-wide" id="openConfigFolderBtn">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button class="btn-secondary" id="openConfigFolderBtn">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
               </svg>
-              <span>Open config folder</span>
+              <span>Abrir carpeta de configs</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Clip Queue Deck -->
+      <!-- Docked Bottom Clip Queue -->
       <div class="queue-section">
         <div class="queue-header">
-          <span class="queue-title">Clips en cola <span class="queue-count" id="queueCount">0</span></span>
-          <button class="text-link-btn" id="clearQueueBtn">Limpiar todo</button>
+          <div class="queue-header-left">
+            <span class="queue-title">Cola de clips</span>
+            <span class="queue-count" id="queueCount">0</span>
+          </div>
+          <button class="text-link-btn" id="clearQueueBtn">Vaciar cola</button>
         </div>
         <div class="queue-strip" id="queueStrip"></div>
       </div>
     </section>
 
-    <!-- Right Sidebar: Animated Blur Studio Controls (1st screenshot with motion!) -->
+    <!-- Right Docked Inspector Panel (Compact, DaVinci / Topaz / Linear discipline) -->
     <aside class="controls-panel">
+      <div class="inspector-header">
+        <span class="inspector-title">Inspector de blur</span>
+        <span class="encoder-chip" id="encoderChip">Detectando GPU...</span>
+      </div>
+
       <div class="controls-scroll">
-        <!-- Animated Presets Grid -->
+        <!-- Intensity Presets -->
         <div class="control-block">
           <div class="block-label-row">
             <span class="block-label">Intensidad</span>
-            <span class="encoder-chip" id="encoderChip">Detectando GPU...</span>
           </div>
           <div class="preset-grid" id="presetGrid">
             <button class="preset-card preset-suave" data-preset="suave" data-amount="50">
@@ -258,12 +298,12 @@
             <button class="preset-card preset-medio" data-preset="medio" data-amount="100">
               <div class="preset-motion-stage">
                 <div class="motion-echo-group" data-echoes="6">
-                  <span class="echo-circle" style="--i:6; --dx:-15px; --op:0.10;"></span>
-                  <span class="echo-circle" style="--i:5; --dx:-12.5px; --op:0.20;"></span>
-                  <span class="echo-circle" style="--i:4; --dx:-10px; --op:0.32;"></span>
-                  <span class="echo-circle" style="--i:3; --dx:-7.5px; --op:0.46;"></span>
-                  <span class="echo-circle" style="--i:2; --dx:-5px; --op:0.62;"></span>
-                  <span class="echo-circle" style="--i:1; --dx:-2.5px; --op:0.80;"></span>
+                  <span class="echo-circle" style="--i:6; --dx:-14px; --op:0.10;"></span>
+                  <span class="echo-circle" style="--i:5; --dx:-11.5px; --op:0.20;"></span>
+                  <span class="echo-circle" style="--i:4; --dx:-9px; --op:0.32;"></span>
+                  <span class="echo-circle" style="--i:3; --dx:-7px; --op:0.46;"></span>
+                  <span class="echo-circle" style="--i:2; --dx:-4.5px; --op:0.62;"></span>
+                  <span class="echo-circle" style="--i:1; --dx:-2.2px; --op:0.80;"></span>
                   <span class="motion-dot"></span>
                 </div>
               </div>
@@ -273,10 +313,10 @@
             <button class="preset-card preset-fuerte" data-preset="fuerte" data-amount="150">
               <div class="preset-motion-stage">
                 <div class="motion-echo-group" data-echoes="8">
-                  <span class="echo-circle" style="--i:8; --dx:-22px; --op:0.08;"></span>
-                  <span class="echo-circle" style="--i:7; --dx:-19px; --op:0.15;"></span>
-                  <span class="echo-circle" style="--i:6; --dx:-16px; --op:0.24;"></span>
-                  <span class="echo-circle" style="--i:5; --dx:-13px; --op:0.34;"></span>
+                  <span class="echo-circle" style="--i:8; --dx:-20px; --op:0.08;"></span>
+                  <span class="echo-circle" style="--i:7; --dx:-17.5px; --op:0.15;"></span>
+                  <span class="echo-circle" style="--i:6; --dx:-15px; --op:0.24;"></span>
+                  <span class="echo-circle" style="--i:5; --dx:-12.5px; --op:0.34;"></span>
                   <span class="echo-circle" style="--i:4; --dx:-10px; --op:0.46;"></span>
                   <span class="echo-circle" style="--i:3; --dx:-7.5px; --op:0.58;"></span>
                   <span class="echo-circle" style="--i:2; --dx:-5px; --op:0.72;"></span>
@@ -290,14 +330,14 @@
             <button class="preset-card preset-extremo active" data-preset="extremo" data-amount="200">
               <div class="preset-motion-stage">
                 <div class="motion-echo-group" data-echoes="10">
-                  <span class="echo-circle" style="--i:10; --dx:-29px; --op:0.07;"></span>
-                  <span class="echo-circle" style="--i:9; --dx:-26px; --op:0.12;"></span>
-                  <span class="echo-circle" style="--i:8; --dx:-23px; --op:0.18;"></span>
-                  <span class="echo-circle" style="--i:7; --dx:-20px; --op:0.25;"></span>
-                  <span class="echo-circle" style="--i:6; --dx:-17px; --op:0.33;"></span>
-                  <span class="echo-circle" style="--i:5; --dx:-14px; --op:0.42;"></span>
-                  <span class="echo-circle" style="--i:4; --dx:-11px; --op:0.52;"></span>
-                  <span class="echo-circle" style="--i:3; --dx:-8px; --op:0.64;"></span>
+                  <span class="echo-circle" style="--i:10; --dx:-26px; --op:0.07;"></span>
+                  <span class="echo-circle" style="--i:9; --dx:-23.5px; --op:0.12;"></span>
+                  <span class="echo-circle" style="--i:8; --dx:-21px; --op:0.18;"></span>
+                  <span class="echo-circle" style="--i:7; --dx:-18px; --op:0.25;"></span>
+                  <span class="echo-circle" style="--i:6; --dx:-15.5px; --op:0.33;"></span>
+                  <span class="echo-circle" style="--i:5; --dx:-12.5px; --op:0.42;"></span>
+                  <span class="echo-circle" style="--i:4; --dx:-10px; --op:0.52;"></span>
+                  <span class="echo-circle" style="--i:3; --dx:-7.5px; --op:0.64;"></span>
                   <span class="echo-circle" style="--i:2; --dx:-5px; --op:0.76;"></span>
                   <span class="echo-circle" style="--i:1; --dx:-2.5px; --op:0.88;"></span>
                   <span class="motion-dot"></span>
@@ -308,25 +348,27 @@
           </div>
         </div>
 
-        <!-- Amount Slider with Live Motion-Blur Ghost Trail -->
+        <!-- Amount Slider with Live Ghost Trail -->
         <div class="control-block">
           <div class="block-label-row">
             <span class="block-label">Cantidad</span>
-            <span class="value-pill" id="amountValueLabel">160 %</span>
+            <span class="value-readout" id="amountValueLabel">160 %</span>
           </div>
           <div class="blur-slider-wrap" id="amountSliderWrap">
             <div class="slider-ghost-layer" id="amountGhostLayer" aria-hidden="true"></div>
-            <input type="range" id="amountSlider" class="crimson-range main-range" min="0" max="200" step="1" value="160" />
+            <input type="range" id="amountSlider" class="crimson-range main-range" min="0" max="200" step="1" value="160" aria-label="Cantidad de blur" />
           </div>
         </div>
 
-        <!-- Animated Interpolation Segmented Control -->
+        <div class="panel-divider"></div>
+
+        <!-- Interpolation -->
         <div class="control-block">
           <div class="block-label-row">
             <span class="block-label">Interpolación</span>
-            <span class="block-hint" id="interpMethodHint">Fast Blend</span>
+            <span class="block-hint" id="interpMethodHint">SVP GPU</span>
           </div>
-          <div class="segmented-control animated-seg cols-4" id="interpolationGroup">
+          <div class="segmented-control animated-seg cols-4" id="interpolationGroup" role="group" aria-label="FPS interpolados">
             <div class="seg-indicator"></div>
             <button class="seg-btn" data-value="No">No</button>
             <button class="seg-btn" data-value="600">600</button>
@@ -335,12 +377,12 @@
           </div>
         </div>
 
-        <!-- Animated FPS Segmented Control -->
+        <!-- Output FPS -->
         <div class="control-block">
           <div class="block-label-row">
             <span class="block-label">FPS de salida</span>
           </div>
-          <div class="segmented-control animated-seg cols-4" id="fpsGroup">
+          <div class="segmented-control animated-seg cols-4" id="fpsGroup" role="group" aria-label="FPS de salida">
             <div class="seg-indicator"></div>
             <button class="seg-btn" data-value="30">30</button>
             <button class="seg-btn" data-value="60">60</button>
@@ -349,12 +391,12 @@
           </div>
         </div>
 
-        <!-- Animated Quality Segmented Control -->
+        <!-- Quality -->
         <div class="control-block">
           <div class="block-label-row">
             <span class="block-label">Calidad</span>
           </div>
-          <div class="segmented-control animated-seg cols-3" id="qualityGroup">
+          <div class="segmented-control animated-seg cols-3" id="qualityGroup" role="group" aria-label="Calidad de exportación">
             <div class="seg-indicator"></div>
             <button class="seg-btn" data-value="Normal">Normal</button>
             <button class="seg-btn active" data-value="Alta">Alta</button>
@@ -362,26 +404,27 @@
           </div>
         </div>
 
-        <!-- Advanced Settings Trigger -->
+        <div class="panel-divider"></div>
+
+        <!-- Advanced Configuration Trigger -->
         <button class="settings-row-btn" id="openSettingsBtn">
           <span class="settings-row-left">
-            <svg class="spin-on-hover" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3"></circle>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
-            <span>Configuración</span>
+            <span>Configuración avanzada</span>
           </span>
-          <svg class="chevron-nudge" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </button>
       </div>
 
-      <!-- Footer CTA / Progress -->
+      <!-- Docked Render Footer -->
       <div class="controls-footer">
         <div id="renderIdleState">
           <button class="btn-primary btn-render" id="renderBtn">
-            <span class="btn-sheen"></span>
             <span id="renderBtnText">Blurear</span>
           </button>
           <p class="save-hint" id="saveHintText">Se guarda junto al original</p>
@@ -395,37 +438,32 @@
           <div class="progress-track">
             <div class="progress-fill" id="renderProgressFill" style="width: 0%"></div>
           </div>
-          <button class="btn-cancel-render" id="cancelRenderBtn">Cancelar</button>
+          <button class="btn-secondary btn-cancel-render" id="cancelRenderBtn">Cancelar</button>
         </div>
       </div>
     </aside>
   </main>
 
-  <!-- Drag & Drop Full-Window Overlay -->
+  <!-- Drag & Drop Overlay -->
   <div class="drop-overlay hidden" id="dropOverlay">
     <div class="drop-box">
-      <div class="drop-icon-ring">
-        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#ef233c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-          <polyline points="17 8 12 3 7 8"></polyline>
-          <line x1="12" y1="3" x2="12" y2="15"></line>
-        </svg>
-      </div>
-      <h2>Soltá tus clips acá</h2>
-      <p>Se cargan al instante en Echo Blur</p>
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </svg>
+      <h2>Soltá los clips para importarlos</h2>
+      <p>Se agregarán a la cola de procesamiento</p>
     </div>
   </div>
 
-  <!-- SLIDE-OVER ADVANCED CONFIGURATION DRAWER (2nd & 3rd screenshots) -->
+  <!-- Slide-over Advanced Configuration Drawer (100% Unified Technical Spanish) -->
   <div class="drawer-backdrop hidden" id="settingsDrawerBackdrop">
-    <aside class="config-drawer" id="settingsDrawer">
+    <aside class="config-drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-label="Configuración avanzada">
       <div class="drawer-header">
-        <div class="drawer-title-group">
-          <span class="drawer-dot"></span>
-          <h3>Configuración avanzada</h3>
-        </div>
-        <button class="icon-btn" id="closeSettingsBtn" aria-label="Cerrar">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <h3>Configuración avanzada</h3>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Cerrar configuración">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -433,311 +471,326 @@
       </div>
 
       <div class="drawer-scroll">
-        <!-- BLUR SECTION -->
+        <!-- BLUR -->
         <section class="cfg-section">
           <label class="cfg-check">
             <input type="checkbox" id="cfgBlurEnabled" checked />
             <span class="check-box"></span>
-            <span class="check-label strong">blur</span>
+            <span class="check-label strong">Blur de movimiento</span>
           </label>
 
           <div class="cfg-group" id="cfgBlurGroup">
             <div class="cfg-row-between">
-              <span class="cfg-label">blur amount: <strong id="cfgBlurAmountVal">1.60</strong></span>
-              <button class="cfg-link-pill" id="cfgLinkFpsBtn" title="Vincular blur amount a FPS">
-                <span>🔗 fps</span>
+              <span class="cfg-label">Cantidad de blur <strong id="cfgBlurAmountVal">1.60</strong></span>
+              <button type="button" class="cfg-link-pill" id="cfgLinkFpsBtn" title="Vincular cantidad de blur a los FPS">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span>FPS</span>
               </button>
             </div>
             <input type="range" id="cfgBlurAmount" class="crimson-range cfg-range" min="0" max="2" step="0.05" value="1.60" />
 
             <div class="cfg-row-between">
-              <span class="cfg-label">output fps: <strong id="cfgOutputFpsVal">120 fps</strong></span>
+              <span class="cfg-label">FPS de salida <strong id="cfgOutputFpsVal">120 fps</strong></span>
             </div>
             <input type="range" id="cfgOutputFps" class="crimson-range cfg-range" min="15" max="240" step="1" value="120" />
 
-            <label class="cfg-label" for="cfgBlurWeighting">Peso de los cuadros (blur weighting)</label>
+            <label class="cfg-label" for="cfgBlurWeighting">Peso de los cuadros</label>
             <div class="weight-bars-grid" id="cfgWeightBarsGrid">
-              <button type="button" class="weight-bar-btn" data-w="equal" title="Equal, todos pesan igual">
+              <button type="button" class="weight-bar-btn" data-w="equal" title="Uniforme: todos los cuadros pesan igual">
                 <span class="wb-bars"><i style="height:82%"></i><i style="height:82%"></i><i style="height:82%"></i><i style="height:82%"></i><i style="height:82%"></i><i style="height:82%"></i><i style="height:82%"></i></span>
               </button>
-              <button type="button" class="weight-bar-btn" data-w="gaussian_sym" title="Gaussian sym, pesa más el centro">
+              <button type="button" class="weight-bar-btn" data-w="gaussian_sym" title="Gaussiana simétrica: pesa más el centro">
                 <span class="wb-bars"><i style="height:18%"></i><i style="height:40%"></i><i style="height:76%"></i><i style="height:100%"></i><i style="height:76%"></i><i style="height:40%"></i><i style="height:18%"></i></span>
               </button>
-              <button type="button" class="weight-bar-btn" data-w="vegas" title="Vegas, como el de Sony Vegas">
+              <button type="button" class="weight-bar-btn" data-w="vegas" title="Vegas: transición estilo Sony Vegas">
                 <span class="wb-bars"><i style="height:48%"></i><i style="height:92%"></i><i style="height:92%"></i><i style="height:92%"></i><i style="height:92%"></i><i style="height:92%"></i><i style="height:48%"></i></span>
               </button>
-              <button type="button" class="weight-bar-btn" data-w="pyramid" title="Pyramid, sube y baja parejo">
+              <button type="button" class="weight-bar-btn" data-w="pyramid" title="Pirámide: sube y baja de forma lineal">
                 <span class="wb-bars"><i style="height:22%"></i><i style="height:46%"></i><i style="height:72%"></i><i style="height:98%"></i><i style="height:72%"></i><i style="height:46%"></i><i style="height:22%"></i></span>
               </button>
-              <button type="button" class="weight-bar-btn" data-w="gaussian" title="Gaussian, campana ajustable">
+              <button type="button" class="weight-bar-btn" data-w="gaussian" title="Gaussiana: campana ajustable">
                 <span class="wb-bars"><i style="height:16%"></i><i style="height:28%"></i><i style="height:45%"></i><i style="height:64%"></i><i style="height:82%"></i><i style="height:95%"></i><i style="height:100%"></i></span>
               </button>
-              <button type="button" class="weight-bar-btn" data-w="ascending" title="Ascending, pesan más los nuevos">
+              <button type="button" class="weight-bar-btn" data-w="ascending" title="Ascendente: pesan más los cuadros nuevos">
                 <span class="wb-bars"><i style="height:18%"></i><i style="height:30%"></i><i style="height:44%"></i><i style="height:58%"></i><i style="height:72%"></i><i style="height:86%"></i><i style="height:100%"></i></span>
               </button>
-              <button type="button" class="weight-bar-btn" data-w="descending" title="Descending, pesan más los viejos">
+              <button type="button" class="weight-bar-btn" data-w="descending" title="Descendente: pesan más los cuadros viejos">
                 <span class="wb-bars"><i style="height:100%"></i><i style="height:86%"></i><i style="height:72%"></i><i style="height:58%"></i><i style="height:44%"></i><i style="height:30%"></i><i style="height:18%"></i></span>
               </button>
-              <button type="button" class="weight-bar-btn" data-w="gaussian_reverse" title="Gaussian reverse, pesan las puntas">
+              <button type="button" class="weight-bar-btn" data-w="gaussian_reverse" title="Gaussiana inversa: pesan más los extremos">
                 <span class="wb-bars"><i style="height:96%"></i><i style="height:68%"></i><i style="height:34%"></i><i style="height:18%"></i><i style="height:34%"></i><i style="height:68%"></i><i style="height:96%"></i></span>
               </button>
             </div>
-            <span class="cfg-subhint" id="cfgWeightDesc">Equal, todos pesan igual</span>
+            <span class="cfg-subhint" id="cfgWeightDesc">Uniforme: todos los cuadros pesan igual</span>
             <select id="cfgBlurWeighting" class="cfg-select">
-              <option value="equal">equal</option>
-              <option value="gaussian_sym">gaussian_sym</option>
-              <option value="vegas">vegas</option>
-              <option value="pyramid">pyramid</option>
-              <option value="gaussian">gaussian</option>
-              <option value="ascending">ascending</option>
-              <option value="descending">descending</option>
-              <option value="gaussian_reverse">gaussian_reverse</option>
-              <option value="custom">custom (gráfico)</option>
+              <option value="equal">Uniforme</option>
+              <option value="gaussian_sym">Gaussiana simétrica</option>
+              <option value="vegas">Vegas</option>
+              <option value="pyramid">Pirámide</option>
+              <option value="gaussian">Gaussiana</option>
+              <option value="ascending">Ascendente</option>
+              <option value="descending">Descendente</option>
+              <option value="gaussian_reverse">Gaussiana inversa</option>
+              <option value="custom">Personalizada (editor de curva)</option>
             </select>
 
             <div class="cfg-row-between">
-              <span class="cfg-label">blur gamma: <strong id="cfgBlurGammaVal">1.00</strong></span>
+              <span class="cfg-label">Realce de luces (gamma) <strong id="cfgBlurGammaVal">1.00</strong></span>
             </div>
             <input type="range" id="cfgBlurGamma" class="crimson-range cfg-range" min="0.10" max="3.00" step="0.05" value="1.00" />
           </div>
         </section>
 
-        <!-- INTERPOLATION SECTION -->
+        <!-- INTERPOLACIÓN -->
         <section class="cfg-section">
           <label class="cfg-check">
             <input type="checkbox" id="cfgInterpEnabled" checked />
             <span class="check-box"></span>
-            <span class="check-label strong">interpolation</span>
+            <span class="check-label strong">Interpolación de cuadros</span>
           </label>
 
           <div class="cfg-group" id="cfgInterpGroup">
             <label class="cfg-check">
               <input type="checkbox" id="cfgInterpScaleFps" />
               <span class="check-box"></span>
-              <span class="check-label">interpolate by scaling fps</span>
+              <span class="check-label">Interpolar escalando los FPS</span>
             </label>
 
             <div class="cfg-row-between">
-              <span class="cfg-label">interpolated fps: <strong id="cfgInterpFpsVal">960 fps</strong></span>
+              <span class="cfg-label">FPS interpolados <strong id="cfgInterpFpsVal">960 fps</strong></span>
             </div>
             <input type="range" id="cfgInterpFps" class="crimson-range cfg-range" min="120" max="2400" step="60" value="960" />
 
-            <label class="cfg-label" for="cfgInterpMethod">interpolation method</label>
+            <label class="cfg-label" for="cfgInterpMethod">Método de interpolación</label>
             <select id="cfgInterpMethod" class="cfg-select">
-              <option value="svp">svp (rápido)</option>
-              <option value="rife">rife</option>
-              <option value="mci">optical flow (mci · lento)</option>
+              <option value="svp">SVP (flujo óptico GPU rápido)</option>
+              <option value="rife">RIFE (IA Vulkan GPU)</option>
+              <option value="mci">Flujo óptico CPU (MCI · lento)</option>
             </select>
 
             <label class="cfg-check">
               <input type="checkbox" id="cfgPreInterp" />
               <span class="check-box"></span>
-              <span class="check-label">pre-interpolation</span>
+              <span class="check-label">Pre-interpolación</span>
             </label>
           </div>
         </section>
 
-        <!-- DEDUPLICATE SECTION -->
+        <!-- DEDUPLICACIÓN -->
         <section class="cfg-section">
           <label class="cfg-check">
             <input type="checkbox" id="cfgDeduplicate" />
             <span class="check-box"></span>
-            <span class="check-label strong">deduplicate</span>
+            <span class="check-label strong">Deduplicar cuadros repetidos</span>
           </label>
 
           <div class="cfg-group" id="cfgDedupGroup">
-            <label class="cfg-label" for="cfgDedupMethod">deduplicate method</label>
+            <label class="cfg-label" for="cfgDedupMethod">Método de deduplicación</label>
             <select id="cfgDedupMethod" class="cfg-select">
-              <option value="svp">svp</option>
-              <option value="ffmpeg">ffmpeg (mpdecimate)</option>
+              <option value="svp">SVP</option>
+              <option value="ffmpeg">FFmpeg (mpdecimate)</option>
             </select>
           </div>
         </section>
 
-        <!-- ENCODING & OUTPUT SECTION -->
+        <!-- CODIFICACIÓN Y SALIDA -->
         <section class="cfg-section">
-          <label class="cfg-label" for="cfgEncodePreset">encode preset</label>
+          <span class="cfg-section-title">Codificación y salida</span>
+
+          <label class="cfg-label" for="cfgEncodePreset">Códec de video</label>
           <select id="cfgEncodePreset" class="cfg-select">
-            <option value="h264">h264</option>
-            <option value="hevc">hevc (h265)</option>
+            <option value="h264">H.264 (MP4 compatible)</option>
+            <option value="hevc">H.265 / HEVC (menor peso)</option>
           </select>
 
           <div class="cfg-row-between">
-            <span class="cfg-label">quality: <strong id="cfgQualityCrfVal">16</strong></span>
+            <span class="cfg-label">Calidad (CRF/QP) <strong id="cfgQualityCrfVal">16</strong></span>
           </div>
-          <span class="cfg-subhint">(0: lossless, 23: balanced, 51: worst)</span>
+          <span class="cfg-subhint">0: sin pérdida · 18: alta · 23: equilibrada · 51: mínima</span>
           <input type="range" id="cfgQualityCrf" class="crimson-range cfg-range" min="0" max="51" step="1" value="16" />
 
           <label class="cfg-check">
             <input type="checkbox" id="cfgPreviewEnabled" checked />
             <span class="check-box"></span>
-            <span class="check-label">preview</span>
+            <span class="check-label">Vista previa automática</span>
           </label>
 
           <label class="cfg-check">
             <input type="checkbox" id="cfgDetailedFilenames" />
             <span class="check-box"></span>
-            <span class="check-label">detailed filenames</span>
+            <span class="check-label">Nombres detallados (FPS y calidad)</span>
           </label>
 
           <label class="cfg-check">
             <input type="checkbox" id="cfgCopyDates" />
             <span class="check-box"></span>
-            <span class="check-label">copy dates</span>
+            <span class="check-label">Conservar fecha original del archivo</span>
           </label>
 
+          <label class="cfg-label" for="cfgOutputPath">Carpeta de salida</label>
           <div class="cfg-input-with-btn">
-            <input type="text" id="cfgOutputPath" class="cfg-input" placeholder="output path (vacío = junto al original)" />
-            <button class="btn-secondary-sm" id="cfgBrowseOutputBtn">Carpeta</button>
+            <input type="text" id="cfgOutputPath" class="cfg-input" placeholder="Vacío = guardar junto al original" />
+            <button type="button" class="btn-secondary-sm" id="cfgBrowseOutputBtn">Elegir</button>
           </div>
         </section>
 
-        <!-- GPU SECTION -->
+        <!-- ACELERACIÓN GPU -->
         <section class="cfg-section">
+          <span class="cfg-section-title">Aceleración por GPU</span>
+
           <label class="cfg-check">
             <input type="checkbox" id="cfgGpuDecoding" checked />
             <span class="check-box"></span>
-            <span class="check-label">gpu decoding</span>
+            <span class="check-label">Decodificación por GPU</span>
           </label>
 
           <label class="cfg-check">
             <input type="checkbox" id="cfgGpuInterp" checked />
             <span class="check-box"></span>
-            <span class="check-label">gpu interpolation</span>
+            <span class="check-label">Interpolación por GPU</span>
           </label>
 
           <label class="cfg-check">
             <input type="checkbox" id="cfgGpuEncoding" checked />
             <span class="check-box"></span>
-            <span class="check-label">gpu encoding</span>
+            <span class="check-label">Codificación por GPU</span>
           </label>
 
-          <label class="cfg-label" for="cfgRifeGpu">rife / render gpu</label>
+          <label class="cfg-label" for="cfgRifeGpu">Dispositivo GPU</label>
           <select id="cfgRifeGpu" class="cfg-select">
             <option value="0">Detectando GPU...</option>
           </select>
         </section>
 
-        <!-- TIMESCALE SECTION -->
+        <!-- VELOCIDAD (TIMESCALE) -->
         <section class="cfg-section">
           <label class="cfg-check">
             <input type="checkbox" id="cfgTimescaleEnabled" />
             <span class="check-box"></span>
-            <span class="check-label strong">timescale</span>
+            <span class="check-label strong">Escala de velocidad (Timescale)</span>
           </label>
 
           <div class="cfg-group" id="cfgTimescaleGroup">
             <div class="cfg-row-between">
-              <span class="cfg-label">input timescale: <strong id="cfgInputTimescaleVal">1.00</strong></span>
+              <span class="cfg-label">Velocidad de entrada <strong id="cfgInputTimescaleVal">1.00</strong></span>
             </div>
             <input type="range" id="cfgInputTimescale" class="crimson-range cfg-range" min="0.25" max="4.00" step="0.05" value="1.00" />
 
             <div class="cfg-row-between">
-              <span class="cfg-label">output timescale: <strong id="cfgOutputTimescaleVal">1.00</strong></span>
+              <span class="cfg-label">Velocidad de salida <strong id="cfgOutputTimescaleVal">1.00</strong></span>
             </div>
             <input type="range" id="cfgOutputTimescale" class="crimson-range cfg-range" min="0.25" max="4.00" step="0.05" value="1.00" />
 
             <label class="cfg-check">
               <input type="checkbox" id="cfgAdjustAudioPitch" />
               <span class="check-box"></span>
-              <span class="check-label">adjust timescaled audio pitch</span>
+              <span class="check-label">Ajustar tono del audio según velocidad</span>
             </label>
           </div>
         </section>
 
-        <!-- FILTERS & ADVANCED SECTION (3rd screenshot) -->
+        <!-- FILTROS Y OPCIONES AVANZADAS -->
         <section class="cfg-section">
           <label class="cfg-check">
             <input type="checkbox" id="cfgFiltersEnabled" />
             <span class="check-box"></span>
-            <span class="check-label">filters</span>
+            <span class="check-label">Activar filtros FFmpeg personalizados</span>
           </label>
 
           <label class="cfg-check">
             <input type="checkbox" id="cfgAdvancedEnabled" checked />
             <span class="check-box"></span>
-            <span class="check-label strong">advanced</span>
+            <span class="check-label strong">Parámetros avanzados</span>
           </label>
 
           <div class="cfg-group" id="cfgAdvancedGroup">
             <div class="cfg-row-between">
-              <span class="cfg-label">deduplicate range: <strong id="cfgDedupRangeVal">2</strong></span>
+              <span class="cfg-label">Rango de deduplicación <strong id="cfgDedupRangeVal">2</strong></span>
             </div>
-            <span class="cfg-subhint">-1 = infinite</span>
+            <span class="cfg-subhint">-1 equivale a rango infinito</span>
             <input type="range" id="cfgDedupRange" class="crimson-range cfg-range" min="-1" max="10" step="1" value="2" />
 
+            <label class="cfg-label" for="cfgDedupThreshold">Umbral de deduplicación</label>
             <input type="text" id="cfgDedupThreshold" class="cfg-input" value="0.001" placeholder="0.001" />
 
             <div class="cfg-sep"></div>
 
+            <label class="cfg-label" for="cfgContainer">Contenedor de salida</label>
             <input type="text" id="cfgContainer" class="cfg-input" value="mp4" placeholder="mp4" />
-            <input type="text" id="cfgCustomFilters" class="cfg-input" placeholder="custom ffmpeg filters" />
+
+            <label class="cfg-label" for="cfgCustomFilters">Filtros FFmpeg personalizados</label>
+            <input type="text" id="cfgCustomFilters" class="cfg-input" placeholder="Ej: eq=saturation=1.1" />
 
             <label class="cfg-check">
               <input type="checkbox" id="cfgDebug" />
               <span class="check-box"></span>
-              <span class="check-label">debug</span>
+              <span class="check-label">Modo depuración</span>
             </label>
 
-            <label class="cfg-label" for="cfgSvpPreset">SVP interpolation preset</label>
+            <label class="cfg-label" for="cfgSvpPreset">Perfil de interpolación SVP</label>
             <select id="cfgSvpPreset" class="cfg-select">
-              <option value="weak">weak</option>
-              <option value="film">film</option>
-              <option value="smooth">smooth</option>
-              <option value="animation">animation</option>
-              <option value="test">test</option>
+              <option value="weak">Suave (weak · juegos)</option>
+              <option value="film">Cine (film)</option>
+              <option value="smooth">Fluido (smooth)</option>
+              <option value="animation">Animación</option>
+              <option value="test">Rápido (test)</option>
             </select>
 
-            <label class="cfg-label" for="cfgSvpAlgo">SVP interpolation algorithm</label>
+            <label class="cfg-label" for="cfgSvpAlgo">Algoritmo SVP</label>
             <select id="cfgSvpAlgo" class="cfg-select">
               <option value="1">1</option>
               <option value="2">2</option>
               <option value="11">11</option>
-              <option value="13" selected>13</option>
+              <option value="13" selected>13 (estándar)</option>
               <option value="21">21</option>
               <option value="23">23</option>
             </select>
 
-            <label class="cfg-label" for="cfgSvpBlockSize">interpolation block size</label>
+            <label class="cfg-label" for="cfgSvpBlockSize">Tamaño de bloque de interpolación</label>
             <select id="cfgSvpBlockSize" class="cfg-select">
-              <option value="8" selected>8</option>
-              <option value="16">16</option>
-              <option value="32">32</option>
+              <option value="8" selected>8 px</option>
+              <option value="16">16 px</option>
+              <option value="32">32 px</option>
             </select>
 
             <div class="cfg-row-between">
-              <span class="cfg-label">interpolation mask area: <strong id="cfgSvpMaskAreaVal">0</strong></span>
+              <span class="cfg-label">Área de máscara <strong id="cfgSvpMaskAreaVal">0</strong></span>
             </div>
             <input type="range" id="cfgSvpMaskArea" class="crimson-range cfg-range" min="0" max="500" step="10" value="0" />
 
+            <label class="cfg-label" for="cfgRifeModel">Modelo RIFE</label>
             <input type="text" id="cfgRifeModel" class="cfg-input" value="rife-v4.26 ensembleFalse" placeholder="rife-v4.26 ensembleFalse" />
 
             <div class="cfg-sep"></div>
 
             <div class="cfg-row-between">
-              <span class="cfg-label">blur weighting gaussian std dev: <strong id="cfgGaussStdVal">1.00</strong></span>
+              <span class="cfg-label">Desviación estándar gaussiana <strong id="cfgGaussStdVal">1.00</strong></span>
             </div>
             <input type="range" id="cfgGaussStd" class="crimson-range cfg-range" min="0.10" max="5.00" step="0.05" value="1.00" />
 
             <div class="cfg-row-between">
-              <span class="cfg-label">blur weighting gaussian mean: <strong id="cfgGaussMeanVal">2.00</strong></span>
+              <span class="cfg-label">Media gaussiana <strong id="cfgGaussMeanVal">2.00</strong></span>
             </div>
             <input type="range" id="cfgGaussMean" class="crimson-range cfg-range" min="-2.00" max="4.00" step="0.05" value="2.00" />
 
+            <label class="cfg-label" for="cfgGaussBound">Límites gaussianos</label>
             <input type="text" id="cfgGaussBound" class="cfg-input" value="[0,2]" placeholder="[0,2]" />
           </div>
         </section>
       </div>
 
       <div class="drawer-footer">
-        <button class="btn-outline btn-drawer-reset" id="resetSettingsBtn">Restablecer</button>
-        <button class="btn-primary btn-modal-done" id="saveSettingsBtn">Aplicar</button>
+        <button class="btn-secondary" id="resetSettingsBtn">Restablecer</button>
+        <button class="btn-primary btn-drawer-save" id="saveSettingsBtn">Aplicar</button>
       </div>
     </aside>
   </div>
 
-  <!-- Toast Notification -->
-  <div class="toast hidden" id="toastEl">
+  <!-- Compact Status Toast -->
+  <div class="toast hidden" id="toastEl" role="status" aria-live="polite">
     <span class="toast-dot"></span>
     <span id="toastMsg">Listo</span>
     <button class="toast-action hidden" id="toastActionBtn">Abrir carpeta</button>
