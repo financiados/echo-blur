@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Compact Precision Titlebar (38px, docked native desktop chrome) -->
+  <!-- Compact Precision Titlebar (38px) -->
   <header class="titlebar">
     <div class="titlebar-left">
       <div class="brand-lockup" id="brandHomeBtn" title="Echo Blur">
@@ -25,14 +25,24 @@
     </div>
 
     <div class="titlebar-center hidden" id="stageTabBar">
-      <div class="stage-tab-switch animated-seg" id="stageTabSwitch" role="tablist" aria-label="Vistas del espacio de trabajo">
+      <div class="stage-tab-switch animated-seg" id="stageTabSwitch" role="tablist" aria-label="Vistas principales">
         <div class="seg-indicator"></div>
-        <button class="stage-tab-btn seg-btn active" data-tab="video" role="tab" aria-selected="true">Video</button>
+        <button class="stage-tab-btn seg-btn active" data-tab="video" role="tab" aria-selected="true">Monitor</button>
         <button class="stage-tab-btn seg-btn" data-tab="weightings" role="tab" aria-selected="false">Curva de pesos</button>
+        <button class="stage-tab-btn seg-btn" data-tab="history" role="tab" aria-selected="false">Historial</button>
       </div>
     </div>
 
     <div class="titlebar-right">
+      <!-- Real-time Hardware Telemetry Monitor (CPU / GPU / VRAM) -->
+      <div class="hw-telemetry" id="hwTelemetry" title="Monitor de hardware en tiempo real">
+        <span class="hw-metric">CPU <strong id="telCpu">--%</strong></span>
+        <span class="hw-sep">·</span>
+        <span class="hw-metric">GPU <strong id="telGpu">--%</strong></span>
+        <span class="hw-sep">·</span>
+        <span class="hw-metric">VRAM <strong id="telVram">--</strong></span>
+      </div>
+
       <button class="win-btn icon-subtle hidden" id="topSettingsBtn" title="Configuración avanzada" aria-label="Configuración avanzada">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="4" y1="21" x2="4" y2="14"></line>
@@ -46,6 +56,7 @@
           <line x1="17" y1="16" x2="23" y2="16"></line>
         </svg>
       </button>
+
       <div class="win-controls">
         <button class="win-btn" id="winMinBtn" title="Minimizar" aria-label="Minimizar">
           <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><line x1="1.5" y1="6" x2="10.5" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>
@@ -60,7 +71,7 @@
     </div>
   </header>
 
-  <!-- VIEW 1: Utilitarian Desktop Import Workspace (No marketing landing fluff) -->
+  <!-- VIEW 1: Clean Utilitarian Import Workspace -->
   <main class="view landing-view" id="landingView">
     <section class="import-workspace">
       <div class="import-dropzone" id="importDropzone">
@@ -79,7 +90,7 @@
         <div class="import-copy">
           <h1 class="import-title">Importar clips de video</h1>
           <p class="import-desc">
-            Arrastrá uno o varios archivos a esta ventana o abrilos desde tu carpeta de Videos.
+            Arrastrá uno o varios archivos a esta ventana o abrilos directo desde tu carpeta de Videos.
           </p>
         </div>
 
@@ -94,14 +105,10 @@
         </div>
 
         <div class="import-meta-row">
-          <span>MP4</span>
-          <span class="sep">/</span>
-          <span>MKV</span>
-          <span class="sep">/</span>
-          <span>MOV</span>
-          <span class="sep">/</span>
-          <span>AVI</span>
-          <span class="sep">/</span>
+          <span>MP4</span><span class="sep">/</span>
+          <span>MKV</span><span class="sep">/</span>
+          <span>MOV</span><span class="sep">/</span>
+          <span>AVI</span><span class="sep">/</span>
           <span>WEBM</span>
         </div>
       </div>
@@ -120,19 +127,38 @@
 
   <!-- VIEW 2: Docked Pro Video Workspace -->
   <main class="view editor-view hidden" id="editorView">
-    <!-- Left Docked Column: Viewport / Curve Editor + Clip Queue -->
+    <!-- Left Docked Column: Monitor / Weightings / History + Batch Clip Queue -->
     <section class="stage-column">
 
-      <!-- STAGE TAB A: Video Monitor & Transport -->
+      <!-- STAGE TAB A: Synchronized Dual-Video Comparator & Fullscreen Monitor -->
       <div class="stage-pane" id="videoStagePane">
         <div class="player-frame" id="playerFrame">
-          <video id="videoPlayer" playsinline preload="auto"></video>
+          <!-- Bottom Layer: Original Clip -->
+          <video id="videoOriginal" class="player-video layer-original" playsinline preload="auto"></video>
+          <!-- Top Layer: Processed Motion-Blur Preview (clipped dynamically in split mode) -->
+          <video id="videoProcessed" class="player-video layer-processed" playsinline preload="auto" muted></video>
 
+          <!-- Interactive Before/After Split Divider -->
+          <div class="split-overlay hidden" id="splitOverlay">
+            <div class="split-line" id="splitLine" style="left: 50%;">
+              <div class="split-handle" id="splitHandle" role="slider" aria-label="Deslizador de comparación Antes y Después" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="5 4 2 8 5 12"></polyline>
+                  <polyline points="11 4 14 8 11 12"></polyline>
+                </svg>
+              </div>
+            </div>
+            <span class="split-tag split-tag-left">Original</span>
+            <span class="split-tag split-tag-right">Con blur</span>
+          </div>
+
+          <!-- Single-mode Indicator Badge -->
           <div class="player-mode-badge" id="playerModeBadge">
             <span class="badge-dot"></span>
             <span id="playerModeBadgeText">Con blur</span>
           </div>
 
+          <!-- Preview Generation Loader -->
           <div class="preview-loader hidden" id="previewLoader">
             <span class="loader-ring"></span>
             <span id="previewLoaderText">Aplicando blur...</span>
@@ -145,7 +171,7 @@
           </button>
         </div>
 
-        <!-- Docked Transport & Compare Toolbar -->
+        <!-- Docked Transport, Comparator Switch & Fullscreen Bar -->
         <div class="transport-bar">
           <div class="transport-left">
             <button class="icon-btn play-btn" id="playPauseBtn" title="Reproducir o pausar (Espacio)" aria-label="Reproducir o pausar">
@@ -183,11 +209,21 @@
 
             <div class="transport-sep"></div>
 
-            <div class="compare-switch animated-seg" id="compareSwitch" role="group" aria-label="Modo de vista previa">
+            <div class="compare-switch animated-seg" id="compareSwitch" role="group" aria-label="Modo de comparación">
               <div class="seg-indicator"></div>
               <button class="compare-opt seg-btn" data-mode="original" id="modeOriginalBtn">Original</button>
+              <button class="compare-opt seg-btn" data-mode="split" id="modeSplitBtn">Dividido</button>
               <button class="compare-opt seg-btn active" data-mode="blur" id="modeBlurBtn">Con blur</button>
             </div>
+
+            <button class="icon-btn" id="fullscreenBtn" title="Pantalla completa (F)" aria-label="Pantalla completa">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
           </div>
         </div>
       </div>
@@ -198,7 +234,7 @@
           <div class="weightings-toolbar">
             <div class="weightings-heading">
               <h2 class="weightings-title">Editor de curva de ponderación</h2>
-              <span class="weightings-sub">Arrastrá cualquier nodo para ajustar el peso relativo de cada cuadro</span>
+              <span class="weightings-sub">Arrastrá cualquier nodo para ajustar el peso de cada cuadro (doble clic para restablecer)</span>
             </div>
             <div class="weightings-quick-pills" id="weightingsQuickPills" role="group" aria-label="Perfiles de curva">
               <button class="w-pill" data-w="equal">Uniforme</button>
@@ -256,7 +292,24 @@
         </div>
       </div>
 
-      <!-- Docked Bottom Clip Queue -->
+      <!-- STAGE TAB C: Export History -->
+      <div class="stage-pane history-pane hidden" id="historyStagePane">
+        <div class="history-workspace">
+          <div class="weightings-toolbar">
+            <div class="weightings-heading">
+              <h2 class="weightings-title">Historial de exportaciones</h2>
+              <span class="weightings-sub">Registro local de clips procesados con acceso directo al archivo</span>
+            </div>
+            <button class="btn-secondary" id="clearHistoryBtn">Limpiar historial</button>
+          </div>
+
+          <div class="history-list" id="historyList">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Docked Bottom Clip Queue with Individual Progress Bars -->
       <div class="queue-section">
         <div class="queue-header">
           <div class="queue-header-left">
@@ -269,26 +322,33 @@
       </div>
     </section>
 
-    <!-- Right Docked Inspector Panel (Compact, DaVinci / Topaz / Linear discipline) -->
+    <!-- Right Docked Studio Inspector (3 Clean Sub-tabs: Blur | Presets | Exportar) -->
     <aside class="controls-panel">
       <div class="inspector-header">
-        <span class="inspector-title">Inspector de blur</span>
+        <div class="inspector-tabs animated-seg cols-3" id="inspectorTabSwitch" role="tablist" aria-label="Secciones del inspector">
+          <div class="seg-indicator"></div>
+          <button class="seg-btn active" data-itab="blur" role="tab" aria-selected="true">Blur</button>
+          <button class="seg-btn" data-itab="presets" role="tab" aria-selected="false">Presets</button>
+          <button class="seg-btn" data-itab="export" role="tab" aria-selected="false">Exportar</button>
+        </div>
         <span class="encoder-chip" id="encoderChip">Detectando GPU...</span>
       </div>
 
-      <div class="controls-scroll">
-        <!-- Intensity Presets -->
+      <!-- INSPECTOR SUB-TAB 1: BLUR AVANZADO -->
+      <div class="controls-scroll" id="inspectorBlurPane">
+        <!-- Quick Intensity Visual Strip -->
         <div class="control-block">
           <div class="block-label-row">
-            <span class="block-label">Intensidad</span>
+            <span class="block-label">Nivel rápido</span>
+            <span class="block-hint" id="activePresetBadge">Ultra Smooth</span>
           </div>
           <div class="preset-grid" id="presetGrid">
             <button class="preset-card preset-suave" data-preset="suave" data-amount="50">
               <div class="preset-motion-stage">
-                <div class="motion-echo-group" data-echoes="3">
-                  <span class="echo-circle" style="--i:3; --dx:-6px; --op:0.18;"></span>
-                  <span class="echo-circle" style="--i:2; --dx:-4px; --op:0.36;"></span>
-                  <span class="echo-circle" style="--i:1; --dx:-2px; --op:0.62;"></span>
+                <div class="motion-echo-group">
+                  <span class="echo-circle" style="--dx:-6px; --op:0.18;"></span>
+                  <span class="echo-circle" style="--dx:-4px; --op:0.36;"></span>
+                  <span class="echo-circle" style="--dx:-2px; --op:0.62;"></span>
                   <span class="motion-dot"></span>
                 </div>
               </div>
@@ -297,13 +357,12 @@
 
             <button class="preset-card preset-medio" data-preset="medio" data-amount="100">
               <div class="preset-motion-stage">
-                <div class="motion-echo-group" data-echoes="6">
-                  <span class="echo-circle" style="--i:6; --dx:-14px; --op:0.10;"></span>
-                  <span class="echo-circle" style="--i:5; --dx:-11.5px; --op:0.20;"></span>
-                  <span class="echo-circle" style="--i:4; --dx:-9px; --op:0.32;"></span>
-                  <span class="echo-circle" style="--i:3; --dx:-7px; --op:0.46;"></span>
-                  <span class="echo-circle" style="--i:2; --dx:-4.5px; --op:0.62;"></span>
-                  <span class="echo-circle" style="--i:1; --dx:-2.2px; --op:0.80;"></span>
+                <div class="motion-echo-group">
+                  <span class="echo-circle" style="--dx:-14px; --op:0.10;"></span>
+                  <span class="echo-circle" style="--dx:-11px; --op:0.22;"></span>
+                  <span class="echo-circle" style="--dx:-8px; --op:0.38;"></span>
+                  <span class="echo-circle" style="--dx:-5px; --op:0.58;"></span>
+                  <span class="echo-circle" style="--dx:-2.5px; --op:0.80;"></span>
                   <span class="motion-dot"></span>
                 </div>
               </div>
@@ -312,15 +371,14 @@
 
             <button class="preset-card preset-fuerte" data-preset="fuerte" data-amount="150">
               <div class="preset-motion-stage">
-                <div class="motion-echo-group" data-echoes="8">
-                  <span class="echo-circle" style="--i:8; --dx:-20px; --op:0.08;"></span>
-                  <span class="echo-circle" style="--i:7; --dx:-17.5px; --op:0.15;"></span>
-                  <span class="echo-circle" style="--i:6; --dx:-15px; --op:0.24;"></span>
-                  <span class="echo-circle" style="--i:5; --dx:-12.5px; --op:0.34;"></span>
-                  <span class="echo-circle" style="--i:4; --dx:-10px; --op:0.46;"></span>
-                  <span class="echo-circle" style="--i:3; --dx:-7.5px; --op:0.58;"></span>
-                  <span class="echo-circle" style="--i:2; --dx:-5px; --op:0.72;"></span>
-                  <span class="echo-circle" style="--i:1; --dx:-2.5px; --op:0.86;"></span>
+                <div class="motion-echo-group">
+                  <span class="echo-circle" style="--dx:-20px; --op:0.08;"></span>
+                  <span class="echo-circle" style="--dx:-17px; --op:0.16;"></span>
+                  <span class="echo-circle" style="--dx:-14px; --op:0.26;"></span>
+                  <span class="echo-circle" style="--dx:-11px; --op:0.38;"></span>
+                  <span class="echo-circle" style="--dx:-8px; --op:0.54;"></span>
+                  <span class="echo-circle" style="--dx:-5px; --op:0.70;"></span>
+                  <span class="echo-circle" style="--dx:-2.5px; --op:0.86;"></span>
                   <span class="motion-dot"></span>
                 </div>
               </div>
@@ -329,17 +387,15 @@
 
             <button class="preset-card preset-extremo active" data-preset="extremo" data-amount="200">
               <div class="preset-motion-stage">
-                <div class="motion-echo-group" data-echoes="10">
-                  <span class="echo-circle" style="--i:10; --dx:-26px; --op:0.07;"></span>
-                  <span class="echo-circle" style="--i:9; --dx:-23.5px; --op:0.12;"></span>
-                  <span class="echo-circle" style="--i:8; --dx:-21px; --op:0.18;"></span>
-                  <span class="echo-circle" style="--i:7; --dx:-18px; --op:0.25;"></span>
-                  <span class="echo-circle" style="--i:6; --dx:-15.5px; --op:0.33;"></span>
-                  <span class="echo-circle" style="--i:5; --dx:-12.5px; --op:0.42;"></span>
-                  <span class="echo-circle" style="--i:4; --dx:-10px; --op:0.52;"></span>
-                  <span class="echo-circle" style="--i:3; --dx:-7.5px; --op:0.64;"></span>
-                  <span class="echo-circle" style="--i:2; --dx:-5px; --op:0.76;"></span>
-                  <span class="echo-circle" style="--i:1; --dx:-2.5px; --op:0.88;"></span>
+                <div class="motion-echo-group">
+                  <span class="echo-circle" style="--dx:-26px; --op:0.07;"></span>
+                  <span class="echo-circle" style="--dx:-22.5px; --op:0.14;"></span>
+                  <span class="echo-circle" style="--dx:-19px; --op:0.22;"></span>
+                  <span class="echo-circle" style="--dx:-15.5px; --op:0.33;"></span>
+                  <span class="echo-circle" style="--dx:-12px; --op:0.46;"></span>
+                  <span class="echo-circle" style="--dx:-8.5px; --op:0.60;"></span>
+                  <span class="echo-circle" style="--dx:-5px; --op:0.74;"></span>
+                  <span class="echo-circle" style="--dx:-2.5px; --op:0.88;"></span>
                   <span class="motion-dot"></span>
                 </div>
               </div>
@@ -348,15 +404,41 @@
           </div>
         </div>
 
-        <!-- Amount Slider with Live Ghost Trail -->
+        <!-- Shutter Angle + Intensity -->
         <div class="control-block">
           <div class="block-label-row">
-            <span class="block-label">Cantidad</span>
+            <span class="block-label">Shutter Angle</span>
+            <span class="value-readout" id="shutterAngleLabel">288°</span>
+          </div>
+          <input type="range" id="shutterSlider" class="crimson-range main-range" min="0" max="360" step="1" value="288" aria-label="Shutter Angle en grados" />
+        </div>
+
+        <div class="control-block">
+          <div class="block-label-row">
+            <span class="block-label">Intensidad</span>
             <span class="value-readout" id="amountValueLabel">160 %</span>
           </div>
           <div class="blur-slider-wrap" id="amountSliderWrap">
             <div class="slider-ghost-layer" id="amountGhostLayer" aria-hidden="true"></div>
-            <input type="range" id="amountSlider" class="crimson-range main-range" min="0" max="200" step="1" value="160" aria-label="Cantidad de blur" />
+            <input type="range" id="amountSlider" class="crimson-range main-range" min="0" max="200" step="1" value="160" aria-label="Intensidad de blur" />
+          </div>
+        </div>
+
+        <!-- Frame Count Control (Auto / Manual 3..31) -->
+        <div class="control-block">
+          <div class="block-label-row">
+            <span class="block-label">Fotogramas mezclados</span>
+            <div class="inline-mini-switch">
+              <button type="button" class="mini-opt active" id="framesModeAutoBtn" data-fmode="auto">Auto</button>
+              <button type="button" class="mini-opt" id="framesModeManualBtn" data-fmode="manual">Manual</button>
+            </div>
+          </div>
+          <div id="manualFramesWrap" class="hidden">
+            <div class="block-label-row" style="margin-bottom:4px;">
+              <span class="block-hint">Cantidad exacta (impar)</span>
+              <span class="value-readout" id="manualFramesVal">13 cuadros</span>
+            </div>
+            <input type="range" id="manualFramesSlider" class="crimson-range" min="3" max="31" step="2" value="13" />
           </div>
         </div>
 
@@ -377,6 +459,141 @@
           </div>
         </div>
 
+        <!-- Anti-Ghosting Level -->
+        <div class="control-block">
+          <div class="block-label-row">
+            <span class="block-label">Reducción de ghosting</span>
+          </div>
+          <div class="segmented-control animated-seg cols-4" id="antiGhostGroup" role="group" aria-label="Nivel de reducción de ghosting">
+            <div class="seg-indicator"></div>
+            <button class="seg-btn" data-value="off">No</button>
+            <button class="seg-btn" data-value="low">Bajo</button>
+            <button class="seg-btn active" data-value="medium">Medio</button>
+            <button class="seg-btn" data-value="high">Alto</button>
+          </div>
+        </div>
+
+        <!-- Smart Processing Toggles -->
+        <div class="control-block compact-checks">
+          <label class="cfg-check">
+            <input type="checkbox" id="chkAdaptiveMotion" />
+            <span class="check-box"></span>
+            <span class="check-label">Motion blur adaptativo por velocidad</span>
+          </label>
+          <label class="cfg-check">
+            <input type="checkbox" id="chkSceneDetection" checked />
+            <span class="check-box"></span>
+            <span class="check-label">Detección automática de escenas</span>
+          </label>
+          <label class="cfg-check">
+            <input type="checkbox" id="chkGpuPreview" checked />
+            <span class="check-box"></span>
+            <span class="check-label">Previsualización acelerada por GPU</span>
+          </label>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <!-- Advanced Drawer Trigger -->
+        <button class="settings-row-btn" id="openSettingsBtn">
+          <span class="settings-row-left">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Parámetros SVP / RIFE / Avanzado</span>
+          </span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- INSPECTOR SUB-TAB 2: PRESETS PROFESIONALES -->
+      <div class="controls-scroll hidden" id="inspectorPresetsPane">
+        <div class="control-block">
+          <div class="block-label-row">
+            <span class="block-label">Perfiles de estudio</span>
+          </div>
+          <div class="pro-presets-list" id="proPresetsList">
+            <button type="button" class="pro-preset-item" data-pro-preset="competitive">
+              <div class="pro-preset-top">
+                <span class="pro-preset-name">Competitive</span>
+                <span class="pro-preset-spec">135° · 120 FPS</span>
+              </div>
+              <span class="pro-preset-desc">Alta nitidez, desenfoque moderado adaptativo y anti-ghosting alto</span>
+            </button>
+
+            <button type="button" class="pro-preset-item" data-pro-preset="cinematic">
+              <div class="pro-preset-top">
+                <span class="pro-preset-name">Cinematic</span>
+                <span class="pro-preset-spec">180° · 60 FPS</span>
+              </div>
+              <span class="pro-preset-desc">Obturador clásico de cine, curva gaussiana y realce de luces</span>
+            </button>
+
+            <button type="button" class="pro-preset-item active" data-pro-preset="ultra_smooth">
+              <div class="pro-preset-top">
+                <span class="pro-preset-name">Ultra Smooth</span>
+                <span class="pro-preset-spec">288° · 120 FPS</span>
+              </div>
+              <span class="pro-preset-desc">Máxima fluidez con alta densidad de flujo óptico y peso uniforme</span>
+            </button>
+
+            <button type="button" class="pro-preset-item" data-pro-preset="velocity">
+              <div class="pro-preset-top">
+                <span class="pro-preset-name">Velocity</span>
+                <span class="pro-preset-spec">333° · 2400 interp</span>
+              </div>
+              <span class="pro-preset-desc">Desenfoque dinámico agresivo con estela ascendente adaptativa</span>
+            </button>
+
+            <button type="button" class="pro-preset-item" data-pro-preset="custom">
+              <div class="pro-preset-top">
+                <span class="pro-preset-name">Personalizado</span>
+                <span class="pro-preset-spec">Control total</span>
+              </div>
+              <span class="pro-preset-desc">Conserva tus ajustes manuales actuales sin sobrescribir</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <!-- Save / Edit / Import / Export User Presets -->
+        <div class="control-block">
+          <div class="block-label-row">
+            <span class="block-label">Mis presets guardados</span>
+            <button type="button" class="text-link-btn" id="importPresetBtn">Importar</button>
+          </div>
+
+          <div class="preset-save-row">
+            <input type="text" id="newPresetNameInput" class="cfg-input" placeholder="Nombre del preset..." maxlength="36" />
+            <button type="button" class="btn-secondary-sm" id="savePresetBtn">Guardar</button>
+          </div>
+
+          <div class="user-presets-list" id="userPresetsList">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- INSPECTOR SUB-TAB 3: EXPORTACIÓN (Resolución, FPS, Códec, Bitrate, Destino) -->
+      <div class="controls-scroll hidden" id="inspectorExportPane">
+        <!-- Resolution -->
+        <div class="control-block">
+          <div class="block-label-row">
+            <span class="block-label">Resolución de salida</span>
+          </div>
+          <select id="exportResolution" class="cfg-select">
+            <option value="original">Original (sin reescalar)</option>
+            <option value="2160p">4K UHD (2160p)</option>
+            <option value="1440p">QHD (1440p)</option>
+            <option value="1080p">Full HD (1080p)</option>
+            <option value="720p">HD (720p)</option>
+          </select>
+        </div>
+
         <!-- Output FPS -->
         <div class="control-block">
           <div class="block-label-row">
@@ -391,37 +608,69 @@
           </div>
         </div>
 
-        <!-- Quality -->
+        <!-- Codec (H.264 / H.265 / AV1 with real HW availability) -->
         <div class="control-block">
           <div class="block-label-row">
-            <span class="block-label">Calidad</span>
+            <span class="block-label">Códec de video</span>
+            <span class="block-hint" id="codecHwBadge">GPU</span>
           </div>
-          <div class="segmented-control animated-seg cols-3" id="qualityGroup" role="group" aria-label="Calidad de exportación">
-            <div class="seg-indicator"></div>
-            <button class="seg-btn" data-value="Normal">Normal</button>
-            <button class="seg-btn active" data-value="Alta">Alta</button>
-            <button class="seg-btn" data-value="Máxima">Máxima</button>
+          <select id="exportCodec" class="cfg-select">
+            <option value="h264">H.264 (MP4 compatible)</option>
+            <option value="hevc">H.265 / HEVC</option>
+            <option value="av1">AV1</option>
+          </select>
+        </div>
+
+        <!-- Rate Control: Quality CRF vs Target Bitrate -->
+        <div class="control-block">
+          <div class="block-label-row">
+            <span class="block-label">Control de tasa</span>
+            <div class="inline-mini-switch">
+              <button type="button" class="mini-opt active" id="rateCrfBtn" data-rmode="crf">Calidad</button>
+              <button type="button" class="mini-opt" id="rateBitrateBtn" data-rmode="bitrate">Bitrate</button>
+            </div>
+          </div>
+
+          <div id="exportQualityWrap">
+            <div class="segmented-control animated-seg cols-3" id="qualityGroup" role="group" aria-label="Calidad de exportación">
+              <div class="seg-indicator"></div>
+              <button class="seg-btn" data-value="Normal">Normal</button>
+              <button class="seg-btn active" data-value="Alta">Alta</button>
+              <button class="seg-btn" data-value="Máxima">Máxima</button>
+            </div>
+          </div>
+
+          <div id="exportBitrateWrap" class="hidden">
+            <div class="block-label-row" style="margin-bottom:5px;">
+              <span class="block-hint">Bitrate objetivo</span>
+              <span class="value-readout" id="bitrateValLabel">24 Mbps</span>
+            </div>
+            <input type="range" id="exportBitrateSlider" class="crimson-range" min="4" max="120" step="2" value="24" />
+            <div class="bitrate-quick-row">
+              <button type="button" class="mini-chip" data-mbps="10">10M</button>
+              <button type="button" class="mini-chip" data-mbps="24">24M</button>
+              <button type="button" class="mini-chip" data-mbps="45">45M</button>
+              <button type="button" class="mini-chip" data-mbps="80">80M</button>
+            </div>
           </div>
         </div>
 
         <div class="panel-divider"></div>
 
-        <!-- Advanced Configuration Trigger -->
-        <button class="settings-row-btn" id="openSettingsBtn">
-          <span class="settings-row-left">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-            <span>Configuración avanzada</span>
-          </span>
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="9 18 15 12 9 6"></polyline>
-          </svg>
-        </button>
+        <!-- Destination Folder -->
+        <div class="control-block">
+          <div class="block-label-row">
+            <span class="block-label">Carpeta de destino</span>
+            <button type="button" class="text-link-btn" id="resetOutputFolderBtn">Junto al original</button>
+          </div>
+          <div class="cfg-input-with-btn">
+            <input type="text" id="exportOutputPath" class="cfg-input" readonly placeholder="Junto al archivo original" />
+            <button type="button" class="btn-secondary-sm" id="exportBrowseBtn">Elegir</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Docked Render Footer -->
+      <!-- Docked Render Footer (Individual + Batch Overall Progress + Real ETA) -->
       <div class="controls-footer">
         <div id="renderIdleState">
           <button class="btn-primary btn-render" id="renderBtn">
@@ -438,7 +687,18 @@
           <div class="progress-track">
             <div class="progress-fill" id="renderProgressFill" style="width: 0%"></div>
           </div>
-          <button class="btn-secondary btn-cancel-render" id="cancelRenderBtn">Cancelar</button>
+
+          <div class="batch-progress-row" id="batchOverallRow">
+            <div class="progress-top sub">
+              <span class="progress-sub-label" id="renderOverallLabel">Lote general · 0%</span>
+              <span class="progress-eta" id="renderEtaLabel">Calculando tiempo...</span>
+            </div>
+            <div class="progress-track thin">
+              <div class="progress-fill muted-fill" id="renderOverallFill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <button class="btn-secondary btn-cancel-render" id="cancelRenderBtn">Cancelar proceso</button>
         </div>
       </div>
     </aside>
@@ -453,11 +713,11 @@
         <line x1="12" y1="3" x2="12" y2="15"></line>
       </svg>
       <h2>Soltá los clips para importarlos</h2>
-      <p>Se agregarán a la cola de procesamiento</p>
+      <p>Se agregarán a la cola de procesamiento por lotes</p>
     </div>
   </div>
 
-  <!-- Slide-over Advanced Configuration Drawer (100% Unified Technical Spanish) -->
+  <!-- Slide-over Advanced Configuration Drawer -->
   <div class="drawer-backdrop hidden" id="settingsDrawerBackdrop">
     <aside class="config-drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-label="Configuración avanzada">
       <div class="drawer-header">
@@ -598,12 +858,13 @@
 
         <!-- CODIFICACIÓN Y SALIDA -->
         <section class="cfg-section">
-          <span class="cfg-section-title">Codificación y salida</span>
+          <span class="cfg-section-title">Codificación y archivo</span>
 
           <label class="cfg-label" for="cfgEncodePreset">Códec de video</label>
           <select id="cfgEncodePreset" class="cfg-select">
             <option value="h264">H.264 (MP4 compatible)</option>
-            <option value="hevc">H.265 / HEVC (menor peso)</option>
+            <option value="hevc">H.265 / HEVC</option>
+            <option value="av1">AV1</option>
           </select>
 
           <div class="cfg-row-between">
@@ -621,7 +882,7 @@
           <label class="cfg-check">
             <input type="checkbox" id="cfgDetailedFilenames" />
             <span class="check-box"></span>
-            <span class="check-label">Nombres detallados (FPS y calidad)</span>
+            <span class="check-label">Nombres detallados (shutter, FPS, códec)</span>
           </label>
 
           <label class="cfg-check">
@@ -707,6 +968,11 @@
           </label>
 
           <div class="cfg-group" id="cfgAdvancedGroup">
+            <div class="cfg-row-between">
+              <span class="cfg-label">Umbral de cambio de escena <strong id="cfgSceneThrVal">0.28</strong></span>
+            </div>
+            <input type="range" id="cfgSceneThr" class="crimson-range cfg-range" min="0.10" max="0.60" step="0.02" value="0.28" />
+
             <div class="cfg-row-between">
               <span class="cfg-label">Rango de deduplicación <strong id="cfgDedupRangeVal">2</strong></span>
             </div>

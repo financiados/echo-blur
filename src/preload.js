@@ -11,18 +11,41 @@ contextBridge.exposeInMainWorld('echoBlur', {
     return () => ipcRenderer.removeListener('window:maximized', handler);
   },
 
-  // System & dialogs
+  // System capabilities & live CPU / GPU / VRAM telemetry
   getSystemInfo: () => ipcRenderer.invoke('system:info'),
+  onTelemetry: (cb) => {
+    const handler = (_e, data) => cb(data);
+    ipcRenderer.on('system:telemetry', handler);
+    return () => ipcRenderer.removeListener('system:telemetry', handler);
+  },
+
+  // Native dialogs & clip inspection
   pickClips: () => ipcRenderer.invoke('dialog:pick-clips'),
   pickOutputFolder: () => ipcRenderer.invoke('dialog:pick-output-folder'),
   inspectClips: (filePaths) => ipcRenderer.invoke('clips:inspect', filePaths),
   getPathForFile: (file) => webUtils.getPathForFile(file),
 
-  // Async clip thumbnail arrival
   onClipThumbReady: (cb) => {
     const handler = (_e, data) => cb(data);
     ipcRenderer.on('clip:thumb-ready', handler);
     return () => ipcRenderer.removeListener('clip:thumb-ready', handler);
+  },
+
+  // Custom Presets CRUD & Import/Export
+  listPresets: () => ipcRenderer.invoke('presets:list'),
+  savePreset: (preset) => ipcRenderer.invoke('presets:save', preset),
+  deletePreset: (id) => ipcRenderer.invoke('presets:delete', id),
+  exportPreset: (preset) => ipcRenderer.invoke('presets:export', preset),
+  importPreset: () => ipcRenderer.invoke('presets:import'),
+
+  // Export History
+  listHistory: () => ipcRenderer.invoke('history:list'),
+  clearHistory: () => ipcRenderer.invoke('history:clear'),
+  removeHistoryItem: (id) => ipcRenderer.invoke('history:remove', id),
+  onHistoryUpdated: (cb) => {
+    const handler = (_e, data) => cb(data);
+    ipcRenderer.on('history:updated', handler);
+    return () => ipcRenderer.removeListener('history:updated', handler);
   },
 
   // Config export / import / folder
@@ -53,7 +76,8 @@ contextBridge.exposeInMainWorld('echoBlur', {
     return () => ipcRenderer.removeListener('blur:clip-done', handler);
   },
 
-  // File explorer helpers
+  // File explorer & media playback helpers
   revealFile: (filePath) => ipcRenderer.send('shell:reveal-file', filePath),
+  openFile: (filePath) => ipcRenderer.send('shell:open-file', filePath),
   openFolder: (folderPath) => ipcRenderer.send('shell:open-folder', folderPath)
 });

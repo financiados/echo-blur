@@ -3,11 +3,13 @@ const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
 const engine = require('./ffmpeg-engine');
+const SystemMonitor = require('./system-monitor');
 
 let mainWindow = null;
 let activePreviewJob = null;
 let activeRenderJob = null;
 let renderBatchCancelled = false;
+const sysMonitor = new SystemMonitor();
 
 const VIDEO_EXTENSIONS = ['mp4', 'mkv', 'mov', 'avi', 'webm', 'm4v', 'flv', 'wmv'];
 
@@ -17,16 +19,41 @@ function getConfigDir() {
   return dir;
 }
 
+function getPresetsFile() {
+  return path.join(app.getPath('userData'), 'presets.json');
+}
+
+function getHistoryFile() {
+  return path.join(app.getPath('userData'), 'history.json');
+}
+
+function readJsonArray(filePath) {
+  try {
+    if (!fs.existsSync(filePath)) return [];
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeJsonArray(filePath, arr) {
+  try {
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(filePath, JSON.stringify(arr, null, 2), 'utf-8');
+  } catch {}
+}
+
 function createWindow() {
   const iconPath = path.join(__dirname, 'renderer', 'assets', 'app-icon.png');
 
   mainWindow = new BrowserWindow({
-    width: 1320,
-    height: 800,
-    minWidth: 1040,
-    minHeight: 660,
+    width: 1360,
+    height: 820,
+    minWidth: 1080,
+    minHeight: 680,
     frame: false,
-    backgroundColor: '#050507',
+    backgroundColor: '#09090b',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -44,6 +71,12 @@ function createWindow() {
   mainWindow.on('unmaximize', () => {
     mainWindow?.webContents.send('window:maximized', false);
   });
+
+  sysMonitor.start((metrics) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('system:telemetry', metrics);
+    }
+  });
 }
 
 app.whenReady().then(() => {
@@ -56,6 +89,7 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
+  sysMonitor.stop();
   if (activePreviewJob) activePreviewJob.cancel();
   if (activeRenderJob) activeRenderJob.cancel();
   engine.cleanupTempCache();
@@ -71,7 +105,7 @@ ipcMain.on('window:toggle-maximize', () => {
 });
 ipcMain.on('window:close', () => mainWindow?.close());
 
-// ─── System / Hardware info ───────────────────────────────────────────────────
+// ─── System / Hardware capabilities ───────────────────────────────────────────
 ipcMain.handle('system:info', async () => {
   const [encoder, gpus] = await Promise.all([
     engine.detectHardwareEncoder(),
@@ -85,7 +119,7 @@ ipcMain.handle('system:info', async () => {
   };
 });
 
-// ─── Native file dialog opening directly in user's Videos folder ──────────────
+// ─── Native file dialogs ──────────────────────────────────────────────────────
 ipcMain.handle('dialog:pick-clips', async () => {
   const videosPath = app.getPath('videos');
   const result = await dialog.showOpenDialog(mainWindow, {
@@ -98,10 +132,7 @@ ipcMain.handle('dialog:pick-clips', async () => {
     ]
   });
 
-  if (result.canceled || !result.filePaths.length) {
-    return [];
-  }
-
+  if (result.canceled || !result.filePaths.length) return [];
   return loadClipMetadataFast(result.filePaths);
 });
 
@@ -111,12 +142,10 @@ ipcMain.handle('dialog:pick-output-folder', async () => {
     defaultPath: app.getPath('videos'),
     properties: ['openDirectory', 'createDirectory']
   });
-
   if (result.canceled || !result.filePaths.length) return null;
   return result.filePaths[0];
 });
 
-// ─── Inspect dropped clip paths (INSTANT parallel probe, async thumbs) ────────
 ipcMain.handle('clips:inspect', async (_event, filePaths) => {
   const validPaths = (filePaths || []).filter((fp) => {
     if (!fp || !fs.existsSync(fp)) return false;
@@ -154,7 +183,6 @@ async function loadClipMetadataFast(filePaths) {
 
   const clips = probed.filter(Boolean);
 
-  // Fire-and-forget async thumbnails so clips appear INSTANTLY in the editor!
   for (const clip of clips) {
     engine
       .generateThumbnail(clip.path, clip.duration)
@@ -168,6 +196,117 @@ async function loadClipMetadataFast(filePaths) {
   }
 
   return clips;
+}
+
+// ─── Custom Presets CRUD & Import/Export ──────────────────────────────────────
+ipcMain.handle('presets:list', () => readJsonArray(getPresetsFile()));
+
+ipcMain.handle('presets:save', (_event, preset) => {
+  const list = readJsonArray(getPresetsFile());
+  const existingIdx = list.findIndex((p) => p.id === preset.id);
+  const record = {
+    id: preset.id || `user_${Date.now()}`,
+    name: String(preset.name || 'Mi preset').trim().slice(0, 36),
+    description: String(preset.description || 'Preset personalizado').trim().slice(0, 80),
+    settings: preset.settings || {},
+    updatedAt: new Date().toISOString()
+  };
+
+  if (existingIdx >= 0) list[existingIdx] = record;
+  else list.unshift(record);
+
+  writeJsonArray(getPresetsFile(), list);
+  return { ok: true, presets: list, saved: record };
+});
+
+ipcMain.handle('presets:delete', (_event, presetId) => {
+  const list = readJsonArray(getPresetsFile()).filter((p) => p.id !== presetId);
+  writeJsonArray(getPresetsFile(), list);
+  return { ok: true, presets: list };
+});
+
+ipcMain.handle('presets:export', async (_event, presetObj) => {
+  const configDir = getConfigDir();
+  const safeName = String(presetObj.name || 'preset').replace(/[^a-z0-9_-]/gi, '_').toLowerCase();
+  const result = await dialog.showSaveDialog(mainWindow, {
+    title: 'Exportar preset de Echo Blur',
+    defaultPath: path.join(configDir, `${safeName}.json`),
+    filters: [{ name: 'Preset Echo Blur (JSON)', extensions: ['json'] }]
+  });
+  if (result.canceled || !result.filePath) return { ok: false, canceled: true };
+  try {
+    fs.writeFileSync(result.filePath, JSON.stringify({ echoBlurPreset: true, ...presetObj }, null, 2), 'utf-8');
+    return { ok: true, filePath: result.filePath };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle('presets:import', async () => {
+  const configDir = getConfigDir();
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: 'Importar preset',
+    defaultPath: configDir,
+    properties: ['openFile'],
+    filters: [{ name: 'Preset / Config (JSON, CFG)', extensions: ['json', 'cfg'] }]
+  });
+  if (result.canceled || !result.filePaths.length) return { ok: false, canceled: true };
+  try {
+    const fp = result.filePaths[0];
+    const raw = fs.readFileSync(fp, 'utf-8');
+    const baseName = path.parse(fp).name;
+    let presetData;
+    if (fp.toLowerCase().endsWith('.json') || raw.trim().startsWith('{')) {
+      const json = JSON.parse(raw);
+      presetData = json.settings
+        ? { name: json.name || baseName, description: json.description || 'Importado', settings: json.settings }
+        : { name: baseName, description: 'Configuración importada', settings: json };
+    } else {
+      presetData = { name: baseName, description: 'Importado desde .cfg', settings: parseBlurCfg(raw) };
+    }
+
+    const list = readJsonArray(getPresetsFile());
+    const record = {
+      id: `user_${Date.now()}`,
+      name: String(presetData.name).slice(0, 36),
+      description: String(presetData.description).slice(0, 80),
+      settings: presetData.settings,
+      updatedAt: new Date().toISOString()
+    };
+    list.unshift(record);
+    writeJsonArray(getPresetsFile(), list);
+    return { ok: true, presets: list, imported: record };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+// ─── Export History Persistence ───────────────────────────────────────────────
+ipcMain.handle('history:list', () => {
+  const list = readJsonArray(getHistoryFile());
+  return list.map((item) => ({
+    ...item,
+    exists: Boolean(item.outputPath && fs.existsSync(item.outputPath))
+  }));
+});
+
+ipcMain.handle('history:clear', () => {
+  writeJsonArray(getHistoryFile(), []);
+  return { ok: true };
+});
+
+ipcMain.handle('history:remove', (_event, entryId) => {
+  const list = readJsonArray(getHistoryFile()).filter((e) => e.id !== entryId);
+  writeJsonArray(getHistoryFile(), list);
+  return { ok: true, history: list };
+});
+
+function appendHistoryEntry(entry) {
+  const list = readJsonArray(getHistoryFile());
+  list.unshift(entry);
+  if (list.length > 100) list.length = 100;
+  writeJsonArray(getHistoryFile(), list);
+  mainWindow?.webContents.send('history:updated', entry);
 }
 
 // ─── Config Export / Import / Open Folder ─────────────────────────────────────
@@ -201,7 +340,7 @@ ipcMain.handle('config:export', async (_event, settingsObj) => {
         `pre-interpolation: ${Boolean(settingsObj.preInterpolation)}`,
         '',
         '- rendering',
-        `quality: ${settingsObj.qualityCrf ?? 18}`,
+        `quality: ${settingsObj.qualityCrf ?? 16}`,
         `deduplicate: ${Boolean(settingsObj.deduplicate)}`,
         `deduplicate method: ${settingsObj.deduplicateMethod || 'svp'}`,
         `preview: ${settingsObj.previewEnabled !== false}`,
@@ -247,9 +386,7 @@ ipcMain.handle('config:import', async () => {
     title: 'Importar configuración',
     defaultPath: configDir,
     properties: ['openFile'],
-    filters: [
-      { name: 'Configuración (JSON / CFG)', extensions: ['json', 'cfg', 'txt'] }
-    ]
+    filters: [{ name: 'Configuración (JSON / CFG)', extensions: ['json', 'cfg', 'txt'] }]
   });
 
   if (result.canceled || !result.filePaths.length) return { ok: false, canceled: true };
@@ -257,14 +394,10 @@ ipcMain.handle('config:import', async () => {
   try {
     const fp = result.filePaths[0];
     const raw = fs.readFileSync(fp, 'utf-8');
-
     if (fp.toLowerCase().endsWith('.json') || raw.trim().startsWith('{')) {
       return { ok: true, settings: JSON.parse(raw), filePath: fp };
     }
-
-    // Parse Blur .cfg key: value format
-    const parsed = parseBlurCfg(raw);
-    return { ok: true, settings: parsed, filePath: fp };
+    return { ok: true, settings: parseBlurCfg(raw), filePath: fp };
   } catch (err) {
     return { ok: false, error: err.message };
   }
@@ -281,7 +414,10 @@ function parseBlurCfg(text) {
     if (!key) continue;
 
     if (key === 'blur') out.blurEnabled = toBool(val);
-    else if (key === 'blur amount') out.amount = Math.round(Number(val) * 100);
+    else if (key === 'blur amount') {
+      out.amount = Math.round(Number(val) * 100);
+      out.shutterAngle = Math.round(Number(val) * 180);
+    }
     else if (key === 'blur output fps' || key === 'output fps') out.fps = Number(val);
     else if (key === 'blur weighting') out.blurWeighting = val;
     else if (key === 'blur gamma') out.blurGamma = Number(val);
@@ -321,26 +457,22 @@ function parseBlurCfg(text) {
   return out;
 }
 
-ipcMain.on('config:open-folder', () => {
-  const dir = getConfigDir();
-  shell.openPath(dir);
-});
+ipcMain.on('config:open-folder', () => shell.openPath(getConfigDir()));
 
 ipcMain.on('config:sync-default', (_event, settingsObj) => {
   try {
-    const dir = getConfigDir();
-    fs.writeFileSync(path.join(dir, 'default.json'), JSON.stringify(settingsObj, null, 2), 'utf-8');
+    fs.writeFileSync(path.join(getConfigDir(), 'default.json'), JSON.stringify(settingsObj, null, 2), 'utf-8');
   } catch {}
 });
 
-// ─── Preview generation ───────────────────────────────────────────────────────
+// ─── Preview generation (GPU accelerated) ─────────────────────────────────────
 ipcMain.handle('blur:preview', async (_event, { clipPath, duration, startSec, options }) => {
   if (activePreviewJob) {
     activePreviewJob.cancel();
     activePreviewJob = null;
   }
 
-  const job = engine.renderPreview(clipPath, options, duration, startSec || 0, (percent) => {
+  const job = await engine.renderPreview(clipPath, options, duration, startSec || 0, (percent) => {
     mainWindow?.webContents.send('blur:preview-progress', { percent });
   });
   activePreviewJob = job;
@@ -351,9 +483,7 @@ ipcMain.handle('blur:preview', async (_event, { clipPath, duration, startSec, op
     return { ok: true, previewUrl: pathToFileURL(outPath).href };
   } catch (err) {
     if (activePreviewJob === job) activePreviewJob = null;
-    if (err.message === 'CANCELLED') {
-      return { ok: false, cancelled: true };
-    }
+    if (err.message === 'CANCELLED') return { ok: false, cancelled: true };
     return { ok: false, error: err.message };
   }
 });
@@ -365,8 +495,8 @@ ipcMain.on('blur:cancel-preview', () => {
   }
 });
 
-// ─── Full clip batch rendering ────────────────────────────────────────────────
-ipcMain.handle('blur:render-batch', async (_event, { clips, options }) => {
+// ─── Batch Rendering with Individual + Overall Progress, Real ETA & History ───
+ipcMain.handle('blur:render-batch', async (_event, { clips, options, presetName }) => {
   if (activePreviewJob) {
     activePreviewJob.cancel();
     activePreviewJob = null;
@@ -374,38 +504,75 @@ ipcMain.handle('blur:render-batch', async (_event, { clips, options }) => {
 
   renderBatchCancelled = false;
   const results = [];
+  const totalDuration = clips.reduce((acc, c) => acc + Math.max(1, Number(c.duration || 5)), 0);
+  const batchStartMs = Date.now();
+  let completedDuration = 0;
 
   for (let i = 0; i < clips.length; i++) {
     if (renderBatchCancelled) break;
     const clip = clips[i];
+    const clipDur = Math.max(1, Number(clip.duration || 5));
+    const clipStartMs = Date.now();
 
-    mainWindow?.webContents.send('blur:render-progress', {
-      clipId: clip.id,
-      clipIndex: i,
-      totalClips: clips.length,
-      percent: 0,
-      clipName: clip.name
-    });
+    const emitProgress = (clipPct) => {
+      const effectiveDone = completedDuration + (clipPct / 100) * clipDur;
+      const overallPercent = Math.max(0, Math.min(99, Math.round((effectiveDone / totalDuration) * 100)));
+      const elapsedSec = (Date.now() - batchStartMs) / 1000;
+      let etaSeconds = null;
+      if (effectiveDone > 0.15 && elapsedSec > 1.2) {
+        const rate = effectiveDone / elapsedSec; // video-sec per wall-sec
+        const remaining = Math.max(0, totalDuration - effectiveDone);
+        etaSeconds = Math.round(remaining / rate);
+      }
+
+      mainWindow?.webContents.send('blur:render-progress', {
+        clipId: clip.id,
+        clipIndex: i,
+        totalClips: clips.length,
+        percent: clipPct,
+        overallPercent,
+        etaSeconds,
+        clipName: clip.name
+      });
+    };
+
+    emitProgress(0);
 
     try {
       const job = await engine.renderFinalClip(
         clip.path,
         { ...options, sourceFps: clip.fps },
         clip.duration,
-        (percent) => {
-          mainWindow?.webContents.send('blur:render-progress', {
-            clipId: clip.id,
-            clipIndex: i,
-            totalClips: clips.length,
-            percent,
-            clipName: clip.name
-          });
-        }
+        (percent) => emitProgress(percent)
       );
 
       activeRenderJob = job;
       const res = await job.promise;
       activeRenderJob = null;
+      completedDuration += clipDur;
+
+      const renderSeconds = Number(((Date.now() - clipStartMs) / 1000).toFixed(1));
+      let sizeBytes = 0;
+      let outMeta = null;
+      try {
+        sizeBytes = fs.statSync(res.outputPath).size;
+        outMeta = await engine.probeVideo(res.outputPath);
+      } catch {}
+
+      appendHistoryEntry({
+        id: `exp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        timestamp: new Date().toISOString(),
+        clipName: clip.name,
+        outputName: path.basename(res.outputPath),
+        outputPath: res.outputPath,
+        width: outMeta?.width || clip.width || 0,
+        height: outMeta?.height || clip.height || 0,
+        fps: Math.round(outMeta?.fps || options.fps || 60),
+        codec: res.encoderUsed || options.encodePreset || 'h264',
+        presetName: presetName || options.preset || 'Personalizado',
+        sizeBytes,
+        renderSeconds
+      });
 
       results.push({
         clipId: clip.id,
@@ -444,13 +611,13 @@ ipcMain.on('blur:cancel-render', () => {
 
 // ─── Shell helpers ────────────────────────────────────────────────────────────
 ipcMain.on('shell:reveal-file', (_event, filePath) => {
-  if (filePath && fs.existsSync(filePath)) {
-    shell.showItemInFolder(filePath);
-  }
+  if (filePath && fs.existsSync(filePath)) shell.showItemInFolder(filePath);
+});
+
+ipcMain.on('shell:open-file', (_event, filePath) => {
+  if (filePath && fs.existsSync(filePath)) shell.openPath(filePath);
 });
 
 ipcMain.on('shell:open-folder', (_event, folderPath) => {
-  if (folderPath && fs.existsSync(folderPath)) {
-    shell.openPath(folderPath);
-  }
+  if (folderPath && fs.existsSync(folderPath)) shell.openPath(folderPath);
 });
